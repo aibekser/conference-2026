@@ -2,7 +2,7 @@
 // (registered, or let in at the door). It marks a real event, not decoration.
 // No library: a throwaway canvas, ~1.6 s, then removed. Skipped under reduced motion.
 
-const COLOURS = ['#f6e7b4', '#e3b94f', '#c99a2e', '#fff3c4', '#224778', '#ffffff'];
+const COLOURS = ['#f8ecc4', '#e2b443', '#c8961f', '#fff4cc', '#7a3f14', '#6ee83a', '#ffffff']; // the logo: bronze-gold letters, green ornament
 
 export function confetti(originY = 0.35) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;

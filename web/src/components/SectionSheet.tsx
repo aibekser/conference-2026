@@ -196,7 +196,7 @@ export default function SectionSheet({ section, talks, free, guest, current, now
 function Note({ children, tone = 'slate' }: { children: ReactNode; tone?: 'slate' | 'green' | 'red' }) {
   const tones = {
     slate: 'bg-ivory text-ink/80',
-    green: 'bg-emerald-50 text-emerald-800',
+    green: 'bg-leaf-50 text-leaf-800',
     red: 'bg-red-50 text-red-800',
   };
   return <p className={`rounded-2xl p-3.5 text-[15px] font-medium ${tones[tone]}`}>{children}</p>;

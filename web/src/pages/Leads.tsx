@@ -38,8 +38,8 @@ export const statusLabel: Record<Status, string> = {
   role: 'Модератор / баяндамашы',
 };
 const statusTone: Record<Status, string> = {
-  checked_in: 'bg-emerald-100 text-emerald-800',
-  booked: 'bg-sky-100 text-sky-800',
+  checked_in: 'bg-leaf-100 text-leaf-800',
+  booked: 'bg-gold-200 text-gold-700',
   missed: 'bg-amber-100 text-amber-800',
   none: 'bg-slate-100 text-muted',
   role: 'bg-violet-100 text-violet-800',
@@ -264,7 +264,7 @@ function Dashboard({ email }: { email: string }) {
           ))}
         </div>
 
-        <div className="mt-6 flex gap-1 rounded-xl bg-navy-900/8 p-1 text-sm font-semibold sm:w-fit">
+        <div className="mt-6 flex gap-1 rounded-xl bg-bronze-900/8 p-1 text-sm font-semibold sm:w-fit">
           {(
             [
               ['sections', 'Секциялар'],
@@ -322,12 +322,12 @@ function SectionsView({ sections, rows, onOpen }: { sections: Section[]; rows: R
             <p className="mt-0.5 truncate text-sm text-muted">{s.moderator ?? '—'}</p>
             {/* green = came, blue = registered, not yet scanned */}
             <div className="mt-3 flex h-2.5 overflow-hidden rounded-full bg-slate-200">
-              <div className="bg-emerald-500" style={{ width: pct(checked) }} />
-              <div className="bg-sky-500" style={{ width: pct(booked) }} />
+              <div className="bg-leaf-500" style={{ width: pct(checked) }} />
+              <div className="bg-gold-400" style={{ width: pct(booked) }} />
             </div>
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm tabular-nums">
-              <span className="text-emerald-700">Келді {checked}</span>
-              <span className="text-sky-700">Күтілуде {booked}</span>
+              <span className="text-leaf-700">Келді {checked}</span>
+              <span className="text-gold-700">Күтілуде {booked}</span>
               {missed > 0 && <span className="text-amber-700">Келмеді {missed}</span>}
               <span className="text-muted">/ {s.capacity}</span>
             </div>

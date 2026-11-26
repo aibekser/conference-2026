@@ -2,26 +2,35 @@
 @import '@fontsource-variable/geologica';
 @import '@fontsource-variable/onest';
 
-/* Design system: "5 жыл" anniversary.
-   Navy (the school) + gold (the anniversary) on warm ivory. One button pair, one card, one radius scale.
+/* Design system: "5 жыл" anniversary, coloured from the NIS Turkistan logo:
+   - the bronze-gold "NIS" letters (dark brown edges, gold body, cream highlight) → ink, bronze, gold, the foil
+   - the green ornament → leaf (seats free, success, "you are in")
+   - the grey wordmark → muted text
+   Every text pair below was measured against WCAG AA (4.5:1); the numbers are in the comments.
    Both fonts were measured in a browser to really contain ә ғ қ ң ө ұ ү һ і (a "cyrillic-ext" label alone
    does not promise that: Unbounded and Manrope have the label but lack Kazakh letters). */
 @theme {
   --font-sans: 'Onest Variable', system-ui, sans-serif;
   --font-display: 'Geologica Variable', 'Onest Variable', sans-serif;
 
-  --color-ink: #0b1b33; /* text, hero ground */
-  --color-navy-900: #0f2647;
-  --color-navy-800: #17345f;
-  --color-navy-700: #224778;
-  --color-gold-200: #f6e7b4;
-  --color-gold-300: #eed38a;
-  --color-gold-400: #e3b94f; /* button fill: ink on it is 9:1 */
-  --color-gold-500: #c99a2e;
-  --color-gold-700: #8a6512; /* gold text on ivory/white: 5.3:1 */
-  --color-ivory: #fbf8f1;
-  --color-line: #ebe4d3;
-  --color-muted: #5b6577; /* secondary text on ivory: 5.6:1 */
+  --color-ink: #2b1508; /* espresso: text (16.6:1 on ivory) and hero ground */
+  --color-bronze-900: #3d1f0c;
+  --color-bronze-800: #5a2e12; /* white on it 11.5:1 */
+  --color-bronze-700: #7a3f14;
+  --color-gold-200: #f8ecc4;
+  --color-gold-300: #f0d68a; /* on ink 12.1:1 */
+  --color-gold-400: #e2b443; /* button fill: ink on it 8.9:1 */
+  --color-gold-500: #c8961f;
+  --color-gold-700: #855a0c; /* gold text on white 6.1:1, on ivory 5.8:1 */
+  --color-leaf-50: #effbe7;
+  --color-leaf-100: #dcf5cc;
+  --color-leaf-400: #6ee83a; /* the logo's green: decoration only, never text */
+  --color-leaf-500: #4cbb17;
+  --color-leaf-700: #2f7a12; /* text on white 5.4:1; white on it 5.4:1 */
+  --color-leaf-800: #245e0e;
+  --color-ivory: #fcfaf5;
+  --color-line: #ece3d2;
+  --color-muted: #6b6b6b; /* the wordmark grey: 5.1:1 on ivory */
 
   --ease-out-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
@@ -43,14 +52,15 @@ html {
 
 /* ---- Gold foil: the "shiny" part. A static metallic gradient; one sheen passes once on load. ---- */
 .foil {
+  /* the NIS letters: brown edges, gold body, a cream highlight */
   background: linear-gradient(
     100deg,
-    #a8781a 0%,
-    #e9c661 22%,
-    #fff3c4 38%,
-    #d9a93c 52%,
-    #f4d98a 70%,
-    #a8781a 100%
+    #7a3f14 0%,
+    #c8961f 20%,
+    #fff4cc 38%,
+    #d9a52a 52%,
+    #f3d27a 68%,
+    #8a4a16 100%
   );
   background-size: 220% 100%;
   background-position: 100% 0;
@@ -64,14 +74,14 @@ html {
   to { background-position: 0% 0; }
 }
 .foil-bg {
-  background: linear-gradient(135deg, #f6e7b4 0%, #e3b94f 45%, #c99a2e 100%);
+  background: linear-gradient(135deg, #f8ecc4 0%, #e2b443 45%, #c8961f 100%);
 }
 
-/* Hero ground: navy with a warm glow behind the numeral and a fine gold hairline grid. */
+/* Hero ground: espresso, a warm gold glow behind the numeral and a faint green one from the ornament. */
 .hero-ground {
   background:
-    radial-gradient(60% 70% at 85% 10%, rgb(227 185 79 / 0.22), transparent 70%),
-    radial-gradient(50% 60% at 0% 100%, rgb(34 71 120 / 0.9), transparent 70%),
+    radial-gradient(60% 70% at 85% 10%, rgb(226 180 67 / 0.26), transparent 70%),
+    radial-gradient(55% 60% at 0% 100%, rgb(110 232 58 / 0.14), transparent 70%),
     var(--color-ink);
 }
 

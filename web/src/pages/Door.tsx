@@ -142,11 +142,11 @@ export default function Door({ token, guest, program, stats, now, onChanged, onU
 }
 
 const tones = {
-  green: 'bg-emerald-700',
+  green: 'bg-leaf-700',
   red: 'bg-red-700',
   amber: 'bg-amber-700',
   blue: 'hero-ground',
-  slate: 'bg-navy-800',
+  slate: 'bg-bronze-800',
 };
 
 function Screen({

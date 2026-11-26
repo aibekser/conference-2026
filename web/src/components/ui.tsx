@@ -3,7 +3,7 @@
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react';
 
 // ---------------------------------------------------------------------------
-// Hero: navy ground, a gold-foil "5", the conference name. Enters once on load.
+// Hero: espresso ground (from the logo), a gold-foil "5", the conference name. Enters once on load.
 
 export function Hero({ big = false, children }: { big?: boolean; children?: ReactNode }) {
   return (
@@ -41,7 +41,7 @@ function Numeral({ big }: { big: boolean }) {
 // ---------------------------------------------------------------------------
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-3xl bg-white p-5 shadow-[0_1px_2px_rgb(11_27_51/0.04)] ring-1 ring-line ${className}`}>{children}</div>;
+  return <div className={`rounded-3xl bg-white p-5 shadow-[0_1px_2px_rgb(43_21_8/0.04)] ring-1 ring-line ${className}`}>{children}</div>;
 }
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -51,9 +51,9 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 // One button pair: gold (the one main action on a screen) and outline (everything else).
 const variants = {
-  primary: 'foil-bg text-ink shadow-[0_6px_16px_-6px_rgb(201_154_46/0.7)] hover:brightness-[1.04] disabled:opacity-60',
+  primary: 'foil-bg text-ink shadow-[0_6px_16px_-6px_rgb(200_150_31/0.7)] hover:brightness-[1.04] disabled:opacity-60',
   secondary: 'bg-white text-ink ring-1 ring-line hover:ring-gold-500',
-  ghost: 'text-navy-700 hover:bg-navy-900/5',
+  ghost: 'text-bronze-700 hover:bg-bronze-900/5',
   danger: 'bg-white text-red-700 ring-1 ring-red-200 hover:ring-red-400',
 };
 
@@ -110,11 +110,11 @@ export function Field({
 export function Seats({ free, capacity }: { free: number; capacity: number }) {
   const pct = capacity ? Math.min(100, ((capacity - free) / capacity) * 100) : 100;
   const few = free <= Math.max(3, capacity * 0.15);
-  const tone = free <= 0 ? 'bg-red-500' : few ? 'bg-amber-500' : 'bg-emerald-500';
-  const text = free <= 0 ? 'text-red-700' : few ? 'text-amber-700' : 'text-emerald-700';
+  const tone = free <= 0 ? 'bg-red-500' : few ? 'bg-amber-500' : 'bg-leaf-500';
+  const text = free <= 0 ? 'text-red-700' : few ? 'text-amber-700' : 'text-leaf-700';
   return (
     <div className="flex items-center gap-3">
-      <div className="h-2 flex-1 overflow-hidden rounded-full bg-navy-900/8">
+      <div className="h-2 flex-1 overflow-hidden rounded-full bg-bronze-900/8">
         <div className={`h-full rounded-full ${tone} transition-[width] duration-500`} style={{ width: `${pct}%` }} />
       </div>
       <span className={`shrink-0 text-sm font-semibold tabular-nums ${text}`}>

@@ -189,7 +189,7 @@ function StatusCard({
   if (guest.role && role) {
     return (
       <Card className="sheet-in">
-        <Badge tone="navy" icon="mic">
+        <Badge tone="bronze" icon="mic">
           {roleLabel[guest.role]}
         </Badge>
         <p className="mt-3 font-display text-xl font-semibold text-ink">
@@ -286,9 +286,9 @@ function StatusCard({
 
 const badgeTones = {
   gold: 'bg-gold-200/70 text-gold-700',
-  green: 'bg-emerald-50 text-emerald-700',
+  green: 'bg-leaf-50 text-leaf-700',
   amber: 'bg-amber-50 text-amber-800',
-  navy: 'bg-navy-900/6 text-navy-800',
+  bronze: 'bg-bronze-900/6 text-bronze-800',
 };
 
 function Badge({ tone, icon, children }: { tone: keyof typeof badgeTones; icon: 'check' | 'clock' | 'mic'; children: string }) {

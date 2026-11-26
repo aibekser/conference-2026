@@ -81,28 +81,28 @@ const html = `<!doctype html>
 <style>
   @page { size: A4; margin: 0; }
   * { box-sizing: border-box; margin: 0; }
-  body { font-family: 'Onest', 'Segoe UI', sans-serif; color: #0b1b33; }
+  body { font-family: 'Onest', 'Segoe UI', sans-serif; color: #2b1508; }
   h1, .section, .call, .badge b { font-family: 'Geologica', 'Segoe UI', sans-serif; }
-  .page { position: relative; border-top: 9mm solid #0b1b33; }
+  .page { position: relative; border-top: 9mm solid #2b1508; }
   .badge { position: absolute; top: 12mm; right: 14mm; text-align: right; line-height: .85; }
-  .badge b { display: block; font-size: 46pt; font-weight: 800; color: #c99a2e; }
-  .badge span { font-size: 8pt; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: #8a6512; }
+  .badge b { display: block; font-size: 46pt; font-weight: 800; color: #c8961f; }
+  .badge span { font-size: 8pt; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: #855a0c; }
   .page { width: 210mm; height: 297mm; padding: 20mm 18mm; display: flex; flex-direction: column;
           align-items: center; text-align: center; page-break-after: always; overflow: hidden; }
-  .kicker { font-size: 14pt; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #8a6512; }
-  .welcome { font-size: 44pt; font-weight: 800; margin-top: 8mm; color: #082f49; }
+  .kicker { font-size: 14pt; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #855a0c; }
+  .welcome { font-size: 44pt; font-weight: 800; margin-top: 8mm; color: #2b1508; }
   .title { font-size: 17pt; font-weight: 600; margin-top: 5mm; max-width: 160mm; line-height: 1.3; }
-  .room { font-size: 54pt; font-weight: 800; margin-top: 6mm; line-height: 1.05; color: #082f49; }
-  .section { font-size: 26pt; font-weight: 600; margin-top: 3mm; color: #8a6512; }
-  .theme { font-size: 13pt; margin-top: 4mm; max-width: 165mm; line-height: 1.3; color: #334155; }
-  .mod { font-size: 13pt; margin-top: 2mm; color: #334155; }
-  .qr { width: 125mm; height: 125mm; margin-top: auto; padding: 6mm; border: 1.4mm solid #c99a2e; border-radius: 6mm; }
+  .room { font-size: 54pt; font-weight: 800; margin-top: 6mm; line-height: 1.05; color: #2b1508; }
+  .section { font-size: 26pt; font-weight: 600; margin-top: 3mm; color: #855a0c; }
+  .theme { font-size: 13pt; margin-top: 4mm; max-width: 165mm; line-height: 1.3; color: #4a3a30; }
+  .mod { font-size: 13pt; margin-top: 2mm; color: #4a3a30; }
+  .qr { width: 125mm; height: 125mm; margin-top: auto; padding: 6mm; border: 1.4mm solid #c8961f; border-radius: 6mm; }
   .entrance .qr { width: 140mm; height: 140mm; }
   .qr svg { width: 100%; height: 100%; display: block; }
   .call { font-size: 19pt; font-weight: 600; margin-top: 7mm; }
-  .hint { font-size: 13pt; margin-top: 2mm; color: #475569; max-width: 150mm; line-height: 1.3; }
-  .url { font-size: 13pt; margin-top: auto; color: #64748b; }
-  .foot { font-size: 10pt; margin-top: auto; padding-top: 6mm; color: #94a3b8; }
+  .hint { font-size: 13pt; margin-top: 2mm; color: #6b6b6b; max-width: 150mm; line-height: 1.3; }
+  .url { font-size: 13pt; margin-top: auto; color: #6b6b6b; }
+  .foot { font-size: 10pt; margin-top: auto; padding-top: 6mm; color: #9a9a9a; }
 </style></head><body>${pages.join('\n')}</body></html>`;
 
 mkdirSync('private', { recursive: true });
