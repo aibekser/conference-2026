@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import { api } from '../lib/api';
 import { digits, guestStore } from '../lib/util';
-import { Button, Card, ErrorText, Header } from '../components/ui';
+import { Button, Card, ErrorText, Field, Hero, Icon } from '../components/ui';
 
 type Step =
   | { kind: 'phone' }
@@ -57,32 +57,32 @@ export default function Identify({ onDone }: { onDone: () => void }) {
   };
 
   return (
-    <div className="min-h-dvh bg-slate-50">
-      <Header />
-      <main className="mx-auto max-w-md px-4 py-6">
-        <h1 className="text-2xl font-bold text-slate-900">Қош келдіңіз!</h1>
-        <p className="mt-1 text-slate-600">Секцияға тіркелу үшін алдымен өзіңізді көрсетіңіз.</p>
+    <div className="min-h-dvh bg-ivory">
+      <Hero big>
+        <h1 className="font-display text-[34px] font-bold leading-[1.05]">Қош келдіңіз!</h1>
+        <p className="mt-3 max-w-[30ch] text-white/80">
+          Мектебімізге 5 жыл. Мерейтойлық конференцияның бағдарламасын көріп, секцияға тіркеліңіз.
+        </p>
+      </Hero>
 
+      <main className="relative mx-auto -mt-4 max-w-md px-4 pb-10">
         {step.kind === 'phone' && (
-          <Card className="mt-5">
-            <form onSubmit={submitPhone}>
-              <label htmlFor="phone" className="block font-semibold text-slate-800">
-                Телефон нөміріңіз
-              </label>
-              <p className="mt-0.5 text-sm text-slate-500">Конференцияға өтінім бергенде көрсеткен нөмір</p>
-              <input
+          <Card className="sheet-in">
+            <form onSubmit={submitPhone} noValidate>
+              <Field
                 id="phone"
+                label="Телефон нөміріңіз"
+                hint="Конференцияға өтінім бергенде көрсеткен нөмір"
                 type="tel"
                 inputMode="tel"
                 autoComplete="tel"
                 placeholder="8 705 123 45 67"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="mt-3 w-full rounded-xl border border-slate-300 px-4 py-3 text-xl tracking-wide outline-none focus:border-sky-700 focus:ring-2 focus:ring-sky-700/20"
                 autoFocus
               />
               <ErrorText text={error} />
-              <Button type="submit" busy={busy} className="mt-4 w-full">
+              <Button type="submit" busy={busy} className="mt-5 w-full">
                 Жалғастыру
               </Button>
             </form>
@@ -90,18 +90,18 @@ export default function Identify({ onDone }: { onDone: () => void }) {
         )}
 
         {step.kind === 'confirm' && (
-          <Card className="mt-5">
+          <Card className="sheet-in">
             {step.matches.length === 1 ? (
               <>
-                <p className="text-slate-600">Бұл сізсіз бе?</p>
-                <p className="mt-1 text-xl font-bold text-slate-900">{step.matches[0].full_name}</p>
+                <p className="text-muted">Бұл сізсіз бе?</p>
+                <p className="mt-1 font-display text-xl font-semibold leading-snug text-ink">{step.matches[0].full_name}</p>
                 <Button className="mt-5 w-full" onClick={() => choose(step.matches[0].id)}>
                   Иә, бұл мен
                 </Button>
               </>
             ) : (
               <>
-                <p className="text-slate-600">Бұл нөмір бойынша бірнеше адам табылды. Өзіңізді таңдаңыз:</p>
+                <p className="text-muted">Бұл нөмір бойынша бірнеше адам табылды. Өзіңізді таңдаңыз:</p>
                 <div className="mt-4 space-y-2">
                   {step.matches.map((m) => (
                     <Button key={m.id} variant="secondary" className="w-full text-left" onClick={() => choose(m.id)}>
@@ -118,27 +118,26 @@ export default function Identify({ onDone }: { onDone: () => void }) {
         )}
 
         {step.kind === 'walkin' && (
-          <Card className="mt-5">
-            <form onSubmit={submitWalkin}>
-              <p className="font-semibold text-slate-800">Нөміріңіз тізімнен табылмады</p>
-              <p className="mt-1 text-sm text-slate-600">
-                Нөмірді тексеріңіз: <span className="font-semibold">{phone}</span>. Дұрыс болса, аты-жөніңізді жазып
-                тіркеліңіз.
+          <Card className="sheet-in">
+            <form onSubmit={submitWalkin} noValidate>
+              <p className="font-display font-semibold text-ink">Нөміріңіз тізімнен табылмады</p>
+              <p className="mt-1.5 text-sm text-muted">
+                Нөмірді тексеріңіз: <span className="font-semibold text-ink">{phone}</span>. Дұрыс болса, аты-жөніңізді
+                жазып тіркеліңіз.
               </p>
-              <label htmlFor="name" className="mt-4 block font-semibold text-slate-800">
-                Аты-жөніңіз
-              </label>
-              <input
-                id="name"
-                autoComplete="name"
-                placeholder="Тегі Аты Әкесінің аты"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-lg outline-none focus:border-sky-700 focus:ring-2 focus:ring-sky-700/20"
-                autoFocus
-              />
+              <div className="mt-5">
+                <Field
+                  id="name"
+                  label="Аты-жөніңіз"
+                  autoComplete="name"
+                  placeholder="Тегі Аты Әкесінің аты"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  autoFocus
+                />
+              </div>
               <ErrorText text={error} />
-              <Button type="submit" busy={busy} className="mt-4 w-full">
+              <Button type="submit" busy={busy} className="mt-5 w-full">
                 Тіркелу
               </Button>
             </form>
@@ -147,7 +146,10 @@ export default function Identify({ onDone }: { onDone: () => void }) {
 
         {step.kind !== 'phone' && (
           <Button variant="ghost" className="mt-3 w-full" onClick={back}>
-            ← Нөмірді қайта енгізу
+            <span className="inline-flex items-center gap-2">
+              <Icon name="left" className="size-4" />
+              Нөмірді қайта енгізу
+            </span>
           </Button>
         )}
       </main>

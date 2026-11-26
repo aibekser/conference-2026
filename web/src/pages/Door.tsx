@@ -5,7 +5,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { api, type CheckInCode, type GuestState, type Program, type Stat } from '../lib/api';
 import { roleLabel } from '../lib/messages';
 import { guestStore, hhmm, navigate } from '../lib/util';
-import { Spinner } from '../components/ui';
+import { Icon, Spinner, type IconName } from '../components/ui';
+import { confetti } from '../lib/confetti';
 
 type Props = {
   token: string;
@@ -31,6 +32,7 @@ export default function Door({ token, guest, program, stats, now, onChanged, onU
           return onUnknownGuest();
         }
         setResult(r);
+        if (r.code === 'checked_in') confetti(0.3);
         onChanged();
       },
       () => setResult('error'),
@@ -40,7 +42,7 @@ export default function Door({ token, guest, program, stats, now, onChanged, onU
   if (!result) return <Spinner label="Тексерілуде…" />;
   if (result === 'error') {
     return (
-      <Screen tone="slate" icon="!" title="Байланыс қатесі">
+      <Screen tone="slate" icon="alert" title="Байланыс қатесі">
         <p>Интернетті тексеріп, QR-кодты қайта сканерлеңіз.</p>
       </Screen>
     );
@@ -53,8 +55,8 @@ export default function Door({ token, guest, program, stats, now, onChanged, onU
     case 'checked_in':
     case 'already':
       return (
-        <Screen tone="green" icon="✓" title="Қош келдіңіз!">
-          <p className="text-2xl font-bold">{where}</p>
+        <Screen tone="green" icon="check" title="Қош келдіңіз!">
+          <p className="font-display text-2xl font-semibold">{where}</p>
           <p className="mt-2 text-lg opacity-90">{guest.full_name}</p>
         </Screen>
       );
@@ -69,10 +71,10 @@ export default function Door({ token, guest, program, stats, now, onChanged, onU
             s.capacity - (stats.get(s.id)?.taken ?? 0) > 0,
         ) ?? [];
       return (
-        <Screen tone="red" icon="✕" title="Орын жоқ">
+        <Screen tone="red" icon="x" title="Орын жоқ">
           <p className="text-lg">{where} бөлмесінде бос орын қалмады.</p>
           <div className="mt-6 rounded-2xl bg-white/15 p-4 text-left">
-            <p className="font-semibold">Постерлық сессия: Спорт зал, тіркеусіз.</p>
+            <p className="font-semibold">Постерлік сессия: Спорт зал, тіркеусіз.</p>
             {alternatives.length > 0 && (
               <>
                 <p className="mt-3 font-semibold">Бос орын бар бөлмелер:</p>
@@ -93,7 +95,7 @@ export default function Door({ token, guest, program, stats, now, onChanged, onU
 
     case 'too_early':
       return (
-        <Screen tone="amber" icon="⏱" title="Әлі ерте">
+        <Screen tone="amber" icon="clock" title="Әлі ерте">
           <p className="text-lg">
             {where}
             {section && (
@@ -109,7 +111,7 @@ export default function Door({ token, guest, program, stats, now, onChanged, onU
     case 'has_role': {
       const own = program?.sections.find((s) => s.id === guest.role_section_id);
       return (
-        <Screen tone="blue" icon="★" title="Сканерлеудің қажеті жоқ">
+        <Screen tone="blue" icon="mic" title="Сканерлеудің қажеті жоқ">
           <p className="text-lg">
             Сіз {guest.role_section_id} секциясының {guest.role ? roleLabel[guest.role] : ''}
             {own ? ` (${own.room})` : ''}.
@@ -120,19 +122,19 @@ export default function Door({ token, guest, program, stats, now, onChanged, onU
 
     case 'ended':
       return (
-        <Screen tone="slate" icon="·" title="Секция аяқталды">
+        <Screen tone="slate" icon="clock" title="Секция аяқталды">
           <p className="text-lg">{where}</p>
         </Screen>
       );
     case 'cancelled':
       return (
-        <Screen tone="slate" icon="·" title="Бұл секция өтпейді">
+        <Screen tone="slate" icon="x" title="Бұл секция өтпейді">
           <p className="text-lg">{where}</p>
         </Screen>
       );
     default:
       return (
-        <Screen tone="slate" icon="?" title="QR-код танылмады">
+        <Screen tone="slate" icon="scan" title="QR-код танылмады">
           <p className="text-lg">Бөлме есігіндегі QR-кодты қайта сканерлеңіз.</p>
         </Screen>
       );
@@ -140,11 +142,11 @@ export default function Door({ token, guest, program, stats, now, onChanged, onU
 }
 
 const tones = {
-  green: 'bg-emerald-600',
-  red: 'bg-red-600',
-  amber: 'bg-amber-500',
-  blue: 'bg-sky-800',
-  slate: 'bg-slate-700',
+  green: 'bg-emerald-700',
+  red: 'bg-red-700',
+  amber: 'bg-amber-700',
+  blue: 'hero-ground',
+  slate: 'bg-navy-800',
 };
 
 function Screen({
@@ -154,20 +156,20 @@ function Screen({
   children,
 }: {
   tone: keyof typeof tones;
-  icon: string;
+  icon: IconName;
   title: string;
   children: ReactNode;
 }) {
   return (
     <div className={`flex min-h-dvh flex-col items-center justify-center px-6 py-10 text-center text-white ${tones[tone]}`}>
-      <div className="flex size-24 items-center justify-center rounded-full bg-white/20 text-5xl font-bold" aria-hidden>
-        {icon}
+      <div className="pop-in flex size-28 items-center justify-center rounded-full bg-white/15 ring-8 ring-white/10">
+        <Icon name={icon} className="size-14" />
       </div>
-      <h1 className="mt-6 text-4xl font-extrabold">{title}</h1>
-      <div className="mt-4 w-full max-w-md">{children}</div>
+      <h1 className="enter mt-7 font-display text-[40px] font-bold leading-tight"><span>{title}</span></h1>
+      <div className="enter mt-4 w-full max-w-md"><div>{children}</div></div>
       <button
         onClick={() => navigate('/')}
-        className="mt-10 rounded-xl bg-white px-6 py-3 font-semibold text-slate-900 shadow"
+        className="tap mt-10 min-h-13 cursor-pointer rounded-2xl bg-white px-7 py-3.5 font-semibold text-ink shadow-lg"
       >
         Менің күнім
       </button>

@@ -41,7 +41,7 @@ const statusTone: Record<Status, string> = {
   checked_in: 'bg-emerald-100 text-emerald-800',
   booked: 'bg-sky-100 text-sky-800',
   missed: 'bg-amber-100 text-amber-800',
-  none: 'bg-slate-100 text-slate-600',
+  none: 'bg-slate-100 text-muted',
   role: 'bg-violet-100 text-violet-800',
 };
 
@@ -72,7 +72,7 @@ export default function Leads() {
   if (!allowed) {
     return (
       <Centered>
-        <p className="font-semibold text-slate-900">{session.user.email} үшін рұқсат жоқ.</p>
+        <p className="font-semibold text-ink">{session.user.email} үшін рұқсат жоқ.</p>
         <Button variant="secondary" className="mt-4 w-full" onClick={() => supabase.auth.signOut()}>
           Шығу
         </Button>
@@ -84,8 +84,8 @@ export default function Leads() {
 
 function Centered({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-slate-100 px-4">
-      <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">{children}</div>
+    <div className="flex min-h-dvh items-center justify-center bg-ivory px-4">
+      <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-sm ring-1 ring-line">{children}</div>
     </div>
   );
 }
@@ -107,7 +107,7 @@ function Login() {
 
   return (
     <Centered>
-      <h1 className="text-xl font-bold text-slate-900">Ұйымдастырушылар панелі</h1>
+      <h1 className="font-display text-xl font-semibold text-ink">Ұйымдастырушылар панелі</h1>
       <form onSubmit={submit} className="mt-5 space-y-3">
         <input
           type="email"
@@ -115,7 +115,7 @@ function Login() {
           placeholder="Email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="w-full rounded-xl border border-slate-300 px-4 py-3"
+          className="w-full rounded-xl border border-line px-4 py-3"
           required
         />
         <input
@@ -124,7 +124,7 @@ function Login() {
           placeholder="Құпиясөз"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full rounded-xl border border-slate-300 px-4 py-3"
+          className="w-full rounded-xl border border-line px-4 py-3"
           required
         />
         <ErrorText text={error} />
@@ -222,27 +222,27 @@ function Dashboard({ email }: { email: string }) {
   const open = openSection ? sections.find((s) => s.id === openSection) : undefined;
 
   return (
-    <div className="min-h-dvh bg-slate-100">
-      <header className="bg-sky-950 text-white">
+    <div className="min-h-dvh bg-ivory">
+      <header className="hero-ground text-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-sky-300">Ұйымдастырушылар панелі · 28 қараша</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-gold-300">Ұйымдастырушылар панелі · 28 қараша</p>
             <p className="font-semibold">Секциялық отырыстар 11:30–12:30</p>
           </div>
           <div className="flex items-center gap-2 text-sm">
-            <span className="text-sky-200 tabular-nums">Жаңартылды {hhmm(updatedAt)}</span>
+            <span className="text-white/70 tabular-nums">Жаңартылды {hhmm(updatedAt)}</span>
             <button onClick={refresh} className="rounded-lg bg-white/10 px-3 py-2 font-semibold hover:bg-white/20">
               ↻
             </button>
             <button
               onClick={() => exportExcel(rows, sections, now)}
-              className="rounded-lg bg-white px-3 py-2 font-semibold text-sky-950 hover:bg-sky-50"
+              className="foil-bg tap cursor-pointer rounded-lg px-3 py-2 font-semibold text-ink hover:brightness-105"
             >
               Excel
             </button>
             <button
               onClick={() => supabase.auth.signOut()}
-              className="rounded-lg px-3 py-2 text-sky-200 hover:bg-white/10"
+              className="rounded-lg px-3 py-2 text-white/70 hover:bg-white/10"
               title={email}
             >
               Шығу
@@ -256,15 +256,15 @@ function Dashboard({ email }: { email: string }) {
 
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
           {kpis.map((k) => (
-            <div key={k.label} className="rounded-2xl bg-white p-4 ring-1 ring-slate-200">
-              <p className="text-sm text-slate-500">{k.label}</p>
-              <p className="mt-1 text-3xl font-bold text-slate-900 tabular-nums">{k.value}</p>
-              <p className="mt-1 text-xs text-slate-500">{k.sub}</p>
+            <div key={k.label} className="rounded-3xl bg-white p-4 ring-1 ring-line">
+              <p className="text-sm text-muted">{k.label}</p>
+              <p className="mt-1 font-display text-3xl font-semibold text-ink tabular-nums">{k.value}</p>
+              <p className="mt-1 text-xs text-muted">{k.sub}</p>
             </div>
           ))}
         </div>
 
-        <div className="mt-6 flex gap-1 rounded-xl bg-slate-200 p-1 text-sm font-semibold sm:w-fit">
+        <div className="mt-6 flex gap-1 rounded-xl bg-navy-900/8 p-1 text-sm font-semibold sm:w-fit">
           {(
             [
               ['sections', 'Секциялар'],
@@ -274,7 +274,7 @@ function Dashboard({ email }: { email: string }) {
             <button
               key={id}
               onClick={() => setTab(id)}
-              className={`flex-1 rounded-lg px-5 py-2 sm:flex-none ${tab === id ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}`}
+              className={`flex-1 rounded-lg px-5 py-2 sm:flex-none ${tab === id ? 'bg-white text-ink shadow-sm' : 'text-muted'}`}
             >
               {label}
             </button>
@@ -309,17 +309,17 @@ function SectionsView({ sections, rows, onOpen }: { sections: Section[]; rows: R
           <button
             key={s.id}
             onClick={() => onOpen(s.id)}
-            className={`rounded-2xl bg-white p-4 text-left ring-1 ring-slate-200 hover:ring-sky-400 ${s.is_cancelled ? 'opacity-60' : ''}`}
+            className={`tap tap-card cursor-pointer rounded-3xl bg-white p-4 text-left ring-1 ring-line hover:ring-gold-400 ${s.is_cancelled ? 'opacity-60' : ''}`}
           >
             <div className="flex items-baseline justify-between gap-2">
-              <p className="font-bold text-slate-900">
-                {s.id === 'online' ? 'Онлайн' : s.id} <span className="font-semibold text-slate-500">· {s.room}</span>
+              <p className="font-display font-semibold text-ink">
+                {s.id === 'online' ? 'Онлайн' : s.id} <span className="font-semibold text-muted">· {s.room}</span>
               </p>
-              <p className={`text-sm font-semibold tabular-nums ${free <= 0 ? 'text-red-700' : 'text-slate-500'}`}>
+              <p className={`text-sm font-semibold tabular-nums ${free <= 0 ? 'text-red-700' : 'text-muted'}`}>
                 {s.is_cancelled ? 'Өтпейді' : free <= 0 ? 'Толды' : `${free} бос`}
               </p>
             </div>
-            <p className="mt-0.5 truncate text-sm text-slate-500">{s.moderator ?? '—'}</p>
+            <p className="mt-0.5 truncate text-sm text-muted">{s.moderator ?? '—'}</p>
             {/* green = came, blue = registered, not yet scanned */}
             <div className="mt-3 flex h-2.5 overflow-hidden rounded-full bg-slate-200">
               <div className="bg-emerald-500" style={{ width: pct(checked) }} />
@@ -329,7 +329,7 @@ function SectionsView({ sections, rows, onOpen }: { sections: Section[]; rows: R
               <span className="text-emerald-700">Келді {checked}</span>
               <span className="text-sky-700">Күтілуде {booked}</span>
               {missed > 0 && <span className="text-amber-700">Келмеді {missed}</span>}
-              <span className="text-slate-500">/ {s.capacity}</span>
+              <span className="text-muted">/ {s.capacity}</span>
             </div>
           </button>
         );
@@ -342,34 +342,34 @@ function SectionPeople({ section, rows, onClose }: { section: Section; rows: Row
   const order: Status[] = ['checked_in', 'booked', 'missed'];
   const sorted = [...rows].sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status) || a.full_name.localeCompare(b.full_name));
   return (
-    <div className="fixed inset-0 z-40 flex justify-end bg-slate-900/40" onClick={onClose}>
+    <div className="fixed inset-0 z-40 flex justify-end bg-ink/50" onClick={onClose}>
       <div className="h-full w-full max-w-lg overflow-y-auto bg-white" onClick={(e) => e.stopPropagation()}>
-        <div className="sticky top-0 flex items-start justify-between gap-3 border-b border-slate-100 bg-white px-5 py-4">
+        <div className="sticky top-0 flex items-start justify-between gap-3 border-b border-line bg-white px-5 py-4">
           <div>
-            <p className="text-sm font-semibold text-sky-800">
+            <p className="text-sm font-semibold text-gold-700">
               {hhmm(section.starts_at)}–{hhmm(section.ends_at)} · {section.room}
             </p>
-            <h2 className="text-xl font-bold text-slate-900">{section.id === 'online' ? 'Онлайн секция' : `${section.id} секция`}</h2>
-            <p className="text-sm text-slate-500">Модератор: {section.moderator ?? '—'}</p>
+            <h2 className="font-display text-xl font-semibold text-ink">{section.id === 'online' ? 'Онлайн секция' : `${section.id} секция`}</h2>
+            <p className="text-sm text-muted">Модератор: {section.moderator ?? '—'}</p>
           </div>
           <button onClick={onClose} className="-mr-2 rounded-full p-2 text-2xl leading-none text-slate-400" aria-label="Жабу">
             ×
           </button>
         </div>
         {sorted.length === 0 ? (
-          <p className="px-5 py-6 text-slate-500">Әзірге ешкім тіркелмеген.</p>
+          <p className="px-5 py-6 text-muted">Әзірге ешкім тіркелмеген.</p>
         ) : (
-          <ol className="divide-y divide-slate-100">
+          <ol className="divide-y divide-line">
             {sorted.map((r, i) => (
               <li key={r.id} className="flex items-start gap-3 px-5 py-3">
                 <span className="w-6 shrink-0 pt-0.5 text-right text-sm text-slate-400 tabular-nums">{i + 1}</span>
                 <div className="min-w-0 flex-1">
-                  <p className="font-medium text-slate-900">
+                  <p className="font-medium text-ink">
                     {r.full_name}
                     {r.is_staff && <Tag className="ml-2 bg-yellow-100 text-yellow-800">қызметкер</Tag>}
-                    {r.is_walkin && <Tag className="ml-2 bg-slate-100 text-slate-600">жаңа</Tag>}
+                    {r.is_walkin && <Tag className="ml-2 bg-slate-100 text-muted">жаңа</Tag>}
                   </p>
-                  <p className="truncate text-sm text-slate-500">{r.workplace ?? r.phone ?? ''}</p>
+                  <p className="truncate text-sm text-muted">{r.workplace ?? r.phone ?? ''}</p>
                 </div>
                 <div className="shrink-0 text-right">
                   <Tag className={statusTone[r.status]}>{statusLabel[r.status]}</Tag>
@@ -413,20 +413,20 @@ function GuestsView({ rows }: { rows: Row[] }) {
   );
 
   return (
-    <div className="mt-4 rounded-2xl bg-white ring-1 ring-slate-200">
-      <div className="space-y-3 border-b border-slate-100 p-4">
+    <div className="mt-4 rounded-3xl bg-white ring-1 ring-line">
+      <div className="space-y-3 border-b border-line p-4">
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Аты-жөні, мекеме немесе телефон"
-          className="w-full rounded-xl border border-slate-300 px-4 py-2.5"
+          className="w-full rounded-xl border border-line px-4 py-2.5"
         />
         <div className="flex flex-wrap gap-2">
           {filters.map((f) => (
             <button
               key={f.id}
               onClick={() => setFilter(f.id)}
-              className={`rounded-full px-3 py-1.5 text-sm font-semibold ${filter === f.id ? 'bg-sky-800 text-white' : 'bg-slate-100 text-slate-700'}`}
+              className={`rounded-full px-3 py-1.5 text-sm font-semibold ${filter === f.id ? 'bg-ink text-white' : 'bg-slate-100 text-slate-700'}`}
             >
               {f.label} <span className="opacity-70 tabular-nums">{rows.filter(f.test).length}</span>
             </button>
@@ -435,7 +435,7 @@ function GuestsView({ rows }: { rows: Row[] }) {
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="bg-slate-50 text-slate-500">
+          <thead className="bg-ivory text-muted">
             <tr>
               <th className="px-4 py-2 font-semibold">Аты-жөні</th>
               <th className="hidden px-4 py-2 font-semibold md:table-cell">Мекеме</th>
@@ -443,18 +443,18 @@ function GuestsView({ rows }: { rows: Row[] }) {
               <th className="px-4 py-2 font-semibold">Күйі</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-line">
             {shown.map((r) => (
               <tr key={r.id}>
                 <td className="px-4 py-2.5">
-                  <p className="font-medium text-slate-900">
+                  <p className="font-medium text-ink">
                     {r.full_name}
                     {r.is_staff && <Tag className="ml-2 bg-yellow-100 text-yellow-800">қызметкер</Tag>}
-                    {r.is_walkin && <Tag className="ml-2 bg-slate-100 text-slate-600">жаңа</Tag>}
+                    {r.is_walkin && <Tag className="ml-2 bg-slate-100 text-muted">жаңа</Tag>}
                   </p>
-                  <p className="text-xs text-slate-500 md:hidden">{r.workplace}</p>
+                  <p className="text-xs text-muted md:hidden">{r.workplace}</p>
                 </td>
-                <td className="hidden max-w-xs truncate px-4 py-2.5 text-slate-600 md:table-cell">{r.workplace}</td>
+                <td className="hidden max-w-xs truncate px-4 py-2.5 text-muted md:table-cell">{r.workplace}</td>
                 <td className="whitespace-nowrap px-4 py-2.5 text-slate-700">
                   {r.section ? `${r.section.id} · ${r.section.room}` : r.role ? `${r.role_section_id}` : '—'}
                 </td>
@@ -465,7 +465,7 @@ function GuestsView({ rows }: { rows: Row[] }) {
             ))}
           </tbody>
         </table>
-        {shown.length === 0 && <p className="p-6 text-center text-slate-500">Ешкім табылмады.</p>}
+        {shown.length === 0 && <p className="p-6 text-center text-muted">Ешкім табылмады.</p>}
       </div>
     </div>
   );

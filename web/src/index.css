@@ -1,7 +1,131 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/geologica';
+@import '@fontsource-variable/onest';
+
+/* Design system: "5 жыл" anniversary.
+   Navy (the school) + gold (the anniversary) on warm ivory. One button pair, one card, one radius scale.
+   Both fonts were measured in a browser to really contain ә ғ қ ң ө ұ ү һ і (a "cyrillic-ext" label alone
+   does not promise that: Unbounded and Manrope have the label but lack Kazakh letters). */
+@theme {
+  --font-sans: 'Onest Variable', system-ui, sans-serif;
+  --font-display: 'Geologica Variable', 'Onest Variable', sans-serif;
+
+  --color-ink: #0b1b33; /* text, hero ground */
+  --color-navy-900: #0f2647;
+  --color-navy-800: #17345f;
+  --color-navy-700: #224778;
+  --color-gold-200: #f6e7b4;
+  --color-gold-300: #eed38a;
+  --color-gold-400: #e3b94f; /* button fill: ink on it is 9:1 */
+  --color-gold-500: #c99a2e;
+  --color-gold-700: #8a6512; /* gold text on ivory/white: 5.3:1 */
+  --color-ivory: #fbf8f1;
+  --color-line: #ebe4d3;
+  --color-muted: #5b6577; /* secondary text on ivory: 5.6:1 */
+
+  --ease-out-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+}
 
 html {
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+  font-family: var(--font-sans);
   font-size: 17px; /* slightly larger than default: easier to read on small phones */
   -webkit-tap-highlight-color: transparent;
+  color: var(--color-ink);
+  background: var(--color-ivory);
+}
+
+/* Focus: a 2px ring in the action colour, 2px off the control, no transition. */
+:focus-visible {
+  outline: 2px solid var(--color-gold-500);
+  outline-offset: 2px;
+}
+
+/* ---- Gold foil: the "shiny" part. A static metallic gradient; one sheen passes once on load. ---- */
+.foil {
+  background: linear-gradient(
+    100deg,
+    #a8781a 0%,
+    #e9c661 22%,
+    #fff3c4 38%,
+    #d9a93c 52%,
+    #f4d98a 70%,
+    #a8781a 100%
+  );
+  background-size: 220% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: foil-sheen 1.8s var(--ease-enter) 0.35s 1 both;
+}
+@keyframes foil-sheen {
+  from { background-position: 100% 0; }
+  to { background-position: 0% 0; }
+}
+.foil-bg {
+  background: linear-gradient(135deg, #f6e7b4 0%, #e3b94f 45%, #c99a2e 100%);
+}
+
+/* Hero ground: navy with a warm glow behind the numeral and a fine gold hairline grid. */
+.hero-ground {
+  background:
+    radial-gradient(60% 70% at 85% 10%, rgb(227 185 79 / 0.22), transparent 70%),
+    radial-gradient(50% 60% at 0% 100%, rgb(34 71 120 / 0.9), transparent 70%),
+    var(--color-ink);
+}
+
+/* ---- Hero entrance: once on load, then it stands (transform + opacity only). ---- */
+.enter > * {
+  animation: enter-up 0.6s var(--ease-enter) both;
+}
+.enter > :nth-child(1) { animation-delay: 0ms; }
+.enter > :nth-child(2) { animation-delay: 70ms; }
+.enter > :nth-child(3) { animation-delay: 140ms; }
+.enter > :nth-child(4) { animation-delay: 210ms; }
+.enter > :nth-child(5) { animation-delay: 280ms; }
+@keyframes enter-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.numeral-enter {
+  animation: numeral-in 1s var(--ease-enter) both;
+}
+@keyframes numeral-in {
+  from { opacity: 0; transform: scale(0.92) translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Sheets slide up; toasts rise. */
+.sheet-in { animation: sheet-in 0.28s var(--ease-enter) both; }
+@keyframes sheet-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.fade-in { animation: fade-in 0.2s ease-out both; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* Door result: the icon lands. */
+.pop-in { animation: pop-in 0.5s var(--ease-enter) both; }
+@keyframes pop-in { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---- Press layer: every tappable thing answers. Hover lift only for a fine pointer. ---- */
+.tap {
+  transition:
+    transform 150ms var(--ease-out-ui),
+    background-color 150ms var(--ease-out-ui),
+    box-shadow 180ms var(--ease-out-ui),
+    border-color 150ms var(--ease-out-ui);
+}
+.tap:active { transform: translateY(1px) scale(0.985); transition-duration: 90ms; }
+@media (hover: hover) and (pointer: fine) {
+  .tap:hover { transform: translateY(-1px); }
+  .tap-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgb(11 27 51 / 0.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  .foil { background-position: 30% 0; }
+  .tap:active { transform: none; }
 }

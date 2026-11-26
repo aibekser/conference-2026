@@ -6,3 +6,4 @@ dist/
 # Personal data (guest names and phones) never goes to git
 private/
 *.xlsx
+.taste-skill/

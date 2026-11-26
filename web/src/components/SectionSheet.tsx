@@ -4,7 +4,8 @@ import { useState, type ReactNode } from 'react';
 import { api, type GuestState, type Section, type Talk } from '../lib/api';
 import { bookMessage, cancelMessage } from '../lib/messages';
 import { hhmm } from '../lib/util';
-import { Button, Seats } from './ui';
+import { Button, Icon, Seats } from './ui';
+import { confetti } from '../lib/confetti';
 
 type Props = {
   section: Section;
@@ -37,12 +38,15 @@ export default function SectionSheet({ section, talks, free, guest, current, now
   const isMine = reg?.section_id === section.id;
   const started = now >= Date.parse(section.starts_at);
 
-  async function run(action: () => Promise<{ ok: boolean; text: string }>) {
+  async function run(action: () => Promise<{ ok: boolean; text: string; celebrate?: boolean }>) {
     setBusy(true);
     setMessage('');
     try {
       const r = await action();
-      if (r.ok) onChanged(r.text);
+      if (r.ok) {
+        if (r.celebrate) confetti();
+        onChanged(r.text);
+      }
       else setMessage(r.text);
     } catch {
       setMessage('Байланыс қатесі. Қайталап көріңіз.');
@@ -55,7 +59,11 @@ export default function SectionSheet({ section, talks, free, guest, current, now
   const book = () =>
     run(async () => {
       const r = await api.book(guest.id, section.id);
-      return { ok: r.ok, text: r.ok ? `${bookMessage[r.code]} ${section.id} секция, ${section.room}.` : bookMessage[r.code] };
+      return {
+        ok: r.ok,
+        celebrate: r.code === 'booked' || r.code === 'switched',
+        text: r.ok ? `${bookMessage[r.code]} ${section.id} секция, ${section.room}.` : bookMessage[r.code],
+      };
     });
   const cancel = () =>
     run(async () => {
@@ -117,34 +125,35 @@ export default function SectionSheet({ section, talks, free, guest, current, now
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-slate-900/50" onClick={onClose}>
+    <div className="fade-in fixed inset-0 z-40 flex items-end justify-center bg-ink/55 backdrop-blur-[2px]" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-label={`${section.id} секция`}
-        className="max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white"
+        className="sheet-in max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-t-[28px] bg-white"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="sticky top-0 flex items-start justify-between gap-3 border-b border-slate-100 bg-white px-5 pb-3 pt-5">
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-line bg-white/95 px-5 pb-3 pt-3 backdrop-blur">
           <div>
-            <p className="text-sm font-semibold text-sky-800">
+            <div aria-hidden className="mx-auto mb-3 h-1 w-10 rounded-full bg-line" />
+            <p className="text-sm font-semibold text-gold-700 tabular-nums">
               {hhmm(section.starts_at)}–{hhmm(section.ends_at)} · {section.room}
             </p>
-            <h2 className="text-xl font-bold text-slate-900">
+            <h2 className="mt-0.5 font-display text-xl font-semibold text-ink">
               {section.id === 'online' ? 'Онлайн секция' : `${section.id} секция`}
             </h2>
           </div>
-          <button onClick={onClose} className="-mr-2 rounded-full p-2 text-2xl leading-none text-slate-400" aria-label="Жабу">
-            ×
+          <button onClick={onClose} className="tap -mr-2 mt-2 flex size-11 cursor-pointer items-center justify-center rounded-full bg-ivory text-muted hover:text-ink" aria-label="Жабу">
+            <Icon name="x" />
           </button>
         </div>
 
         <div className="px-5 pt-4">
-          <p className="text-sm text-slate-600">{section.theme_title}</p>
+          <p className="text-sm leading-snug text-muted">{section.theme_title}</p>
           {section.moderator && (
             <p className="mt-3 text-sm">
-              <span className="text-slate-500">Модератор: </span>
-              <span className="font-semibold text-slate-900">{section.moderator}</span>
+              <span className="text-muted">Модератор: </span>
+              <span className="font-semibold text-ink">{section.moderator}</span>
             </p>
           )}
 
@@ -152,17 +161,17 @@ export default function SectionSheet({ section, talks, free, guest, current, now
             <Seats free={free} capacity={section.capacity} />
           </div>
 
-          <h3 className="mt-5 text-sm font-semibold uppercase tracking-wide text-slate-500">Баяндамалар</h3>
+          <h3 className="mt-6 text-xs font-semibold uppercase tracking-[0.14em] text-gold-700">Баяндамалар</h3>
           {talks.length === 0 ? (
-            <p className="mt-2 text-slate-500">Кейін жарияланады</p>
+            <p className="mt-2 text-muted">Кейін жарияланады</p>
           ) : (
             <ol className="mt-2 space-y-3">
               {groupTalks(talks).map((t, i) => (
-                <li key={i} className="rounded-xl bg-slate-50 p-3">
-                  <p className={t.topic ? 'font-medium text-slate-900' : 'italic text-slate-500'}>
+                <li key={i} className="rounded-2xl bg-ivory p-3.5">
+                  <p className={t.topic ? 'font-medium leading-snug text-ink' : 'italic text-muted'}>
                     {t.topic ?? 'Тақырыбы кейін жарияланады'}
                   </p>
-                  {t.speakers.length > 0 && <p className="mt-1 text-sm text-slate-600">{t.speakers.join(', ')}</p>}
+                  {t.speakers.length > 0 && <p className="mt-1 flex gap-1.5 text-sm text-muted"><Icon name="mic" className="mt-0.5 size-3.5 shrink-0" />{t.speakers.join(', ')}</p>}
                 </li>
               ))}
             </ol>
@@ -171,7 +180,7 @@ export default function SectionSheet({ section, talks, free, guest, current, now
         </div>
 
         {/* Pinned to the bottom: the action stays visible however long the talks list is. */}
-        <div className="sticky bottom-0 mt-5 border-t border-slate-100 bg-white px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4">
+        <div className="sticky bottom-0 mt-5 border-t border-line bg-white px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4">
           {action()}
           {message && (
             <p role="alert" className="mt-3 text-sm font-medium text-red-700">
@@ -186,9 +195,9 @@ export default function SectionSheet({ section, talks, free, guest, current, now
 
 function Note({ children, tone = 'slate' }: { children: ReactNode; tone?: 'slate' | 'green' | 'red' }) {
   const tones = {
-    slate: 'bg-slate-100 text-slate-700',
+    slate: 'bg-ivory text-ink/80',
     green: 'bg-emerald-50 text-emerald-800',
     red: 'bg-red-50 text-red-800',
   };
-  return <p className={`rounded-xl p-3 text-[15px] font-medium ${tones[tone]}`}>{children}</p>;
+  return <p className={`rounded-2xl p-3.5 text-[15px] font-medium ${tones[tone]}`}>{children}</p>;
 }

@@ -5,7 +5,7 @@
 // Re-run after re-seeding the schedule; door codes don't change on re-seed, so printed posters stay valid.
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import pg from 'pg';
 import QRCode from 'qrcode';
@@ -31,12 +31,24 @@ const { rows: sections } = await client.query(
 );
 await client.end();
 
+// The app's own font files (they include the Kazakh letters), so posters need no internet.
+const fontFaces = ['geologica', 'onest']
+  .map((f) => {
+    const dir = resolve('web/node_modules/@fontsource-variable', f);
+    const url = 'url(file:///' + dir.split('\\').join('/') + '/files/';
+    return readFileSync(resolve(dir, 'index.css'), 'utf8').replaceAll('url(./files/', url);
+  })
+  .join('\n')
+  .replaceAll("'Geologica Variable'", "'Geologica'")
+  .replaceAll("'Onest Variable'", "'Onest'");
+
 const qr = (text) => QRCode.toString(text, { type: 'svg', margin: 0, errorCorrectionLevel: 'M' });
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 const pages = [];
 pages.push(`
 <section class="page entrance">
+  <div class="badge"><b>5</b><span>жыл</span></div>
   <p class="kicker">28 қараша · Түркістан</p>
   <h1 class="welcome">Қош келдіңіз!</h1>
   <p class="title">${esc(TITLE)}</p>
@@ -50,6 +62,7 @@ for (const s of sections.filter((s) => !s.is_cancelled)) {
   const name = s.id === 'online' ? 'Онлайн секция' : `${s.id} секция`;
   pages.push(`
 <section class="page door">
+  <div class="badge"><b>5</b><span>жыл</span></div>
   <p class="kicker">${esc(s.t1)}–${esc(s.t2)} · Секциялық отырыс</p>
   <h1 class="room">${esc(s.room)}</h1>
   <p class="section">${esc(name)}</p>
@@ -64,23 +77,29 @@ for (const s of sections.filter((s) => !s.is_cancelled)) {
 
 const html = `<!doctype html>
 <html lang="kk"><head><meta charset="utf-8"><title>Постерлер</title>
+<style>${fontFaces}</style>
 <style>
   @page { size: A4; margin: 0; }
   * { box-sizing: border-box; margin: 0; }
-  body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; }
+  body { font-family: 'Onest', 'Segoe UI', sans-serif; color: #0b1b33; }
+  h1, .section, .call, .badge b { font-family: 'Geologica', 'Segoe UI', sans-serif; }
+  .page { position: relative; border-top: 9mm solid #0b1b33; }
+  .badge { position: absolute; top: 12mm; right: 14mm; text-align: right; line-height: .85; }
+  .badge b { display: block; font-size: 46pt; font-weight: 800; color: #c99a2e; }
+  .badge span { font-size: 8pt; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: #8a6512; }
   .page { width: 210mm; height: 297mm; padding: 20mm 18mm; display: flex; flex-direction: column;
           align-items: center; text-align: center; page-break-after: always; overflow: hidden; }
-  .kicker { font-size: 14pt; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #0c4a6e; }
-  .welcome { font-size: 54pt; font-weight: 800; margin-top: 8mm; color: #082f49; }
+  .kicker { font-size: 14pt; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #8a6512; }
+  .welcome { font-size: 44pt; font-weight: 800; margin-top: 8mm; color: #082f49; }
   .title { font-size: 17pt; font-weight: 600; margin-top: 5mm; max-width: 160mm; line-height: 1.3; }
-  .room { font-size: 60pt; font-weight: 800; margin-top: 6mm; line-height: 1.05; color: #082f49; }
-  .section { font-size: 30pt; font-weight: 700; margin-top: 2mm; color: #0369a1; }
+  .room { font-size: 54pt; font-weight: 800; margin-top: 6mm; line-height: 1.05; color: #082f49; }
+  .section { font-size: 26pt; font-weight: 600; margin-top: 3mm; color: #8a6512; }
   .theme { font-size: 13pt; margin-top: 4mm; max-width: 165mm; line-height: 1.3; color: #334155; }
   .mod { font-size: 13pt; margin-top: 2mm; color: #334155; }
-  .qr { width: 125mm; height: 125mm; margin-top: auto; padding: 6mm; border: 1.2mm solid #0c4a6e; border-radius: 6mm; }
+  .qr { width: 125mm; height: 125mm; margin-top: auto; padding: 6mm; border: 1.4mm solid #c99a2e; border-radius: 6mm; }
   .entrance .qr { width: 140mm; height: 140mm; }
   .qr svg { width: 100%; height: 100%; display: block; }
-  .call { font-size: 24pt; font-weight: 800; margin-top: 7mm; }
+  .call { font-size: 19pt; font-weight: 600; margin-top: 7mm; }
   .hint { font-size: 13pt; margin-top: 2mm; color: #475569; max-width: 150mm; line-height: 1.3; }
   .url { font-size: 13pt; margin-top: auto; color: #64748b; }
   .foot { font-size: 10pt; margin-top: auto; padding-top: 6mm; color: #94a3b8; }
@@ -96,6 +115,7 @@ if (existsSync(EDGE)) {
     '--headless',
     '--disable-gpu',
     '--no-pdf-header-footer',
+    '--virtual-time-budget=5000', // let the web fonts arrive before printing
     `--print-to-pdf=${pdfPath}`,
     'file:///' + htmlPath.replace(/\\/g, '/'),
   ]);
