@@ -10,7 +10,15 @@ import { readFileSync } from 'node:fs';
 process.loadEnvFile('.env');
 if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is missing in .env');
 
-const client = new pg.Client({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } });
+// Passwords with / & @ # ? break URLs, so encode the password part ourselves.
+// postgresql://user:PASSWORD@host:port/db  -> password = between the first ':' after '://' and the last '@'
+const raw = process.env.DATABASE_URL.trim();
+const userStart = raw.indexOf('://') + 3;
+const pwStart = raw.indexOf(':', userStart) + 1;
+const pwEnd = raw.lastIndexOf('@');
+const connectionString = raw.slice(0, pwStart) + encodeURIComponent(raw.slice(pwStart, pwEnd)) + raw.slice(pwEnd);
+
+const client = new pg.Client({ connectionString, ssl: { rejectUnauthorized: false } });
 await client.connect();
 try {
   for (const file of process.argv.slice(2)) {
