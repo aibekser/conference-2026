@@ -1,0 +1,7 @@
+@import 'tailwindcss';
+
+html {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+  font-size: 17px; /* slightly larger than default: easier to read on small phones */
+  -webkit-tap-highlight-color: transparent;
+}
