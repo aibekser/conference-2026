@@ -1,11 +1,13 @@
 // Routes:  /          → identify (first visit) or "My day"
 //          /d/<token> → door check-in (identifies first if needed, then checks in)
+//          /sections  → choosing a section (theme chips, free-seat filter)
 //          /leads     → organizers' dashboard (login)
 
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { useGuest, useNow, useProgram, useStats } from './lib/hooks';
 import Identify from './pages/Identify';
 import Home from './pages/Home';
+import Sections from './pages/Sections';
 import Door from './pages/Door';
 import { Spinner } from './components/ui';
 
@@ -70,6 +72,9 @@ function GuestApp({ path }: { path: string }) {
     ) : (
       <Spinner />
     );
+  }
+  if (path === '/sections') {
+    return <Sections guest={guest} program={program} stats={stats} now={now} refresh={refreshAll} />;
   }
   return <Home guest={guest} program={program} stats={stats} now={now} refresh={refreshAll} onSwitchGuest={forget} />;
 }

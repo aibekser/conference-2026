@@ -33,6 +33,7 @@ Leads: create the user in Supabase → Authentication → Users, then
 ## Pages
 
 - `https://conference-2026-mu.vercel.app/`: guests (entrance QR)
+- `/sections`: choosing a section (theme chips, "free seats only" switch)
 - `/d/<door code>`: door check-in (door posters)
 - `/leads`: organizers' dashboard: live counts per room, who is where, Excel export
 

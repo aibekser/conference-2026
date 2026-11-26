@@ -24,7 +24,7 @@
   --color-gold-700: #855a0c; /* gold text on white 6.1:1, on ivory 5.8:1 */
   --color-leaf-50: #effbe7;
   --color-leaf-100: #dcf5cc;
-  --color-leaf-400: #6ee83a; /* the logo's green: decoration only, never text */
+  --color-leaf-400: #6ee83a; /* the logo's green: decoration, or text on the dark ground only (10:1 on ink) */
   --color-leaf-500: #4cbb17;
   --color-leaf-700: #2f7a12; /* text on white 5.4:1; white on it 5.4:1 */
   --color-leaf-800: #245e0e;

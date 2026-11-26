@@ -1,11 +1,11 @@
-// "My day": status card, the day's timeline, and the section list with live seats.
+// "My day": status card and the day's timeline. Choosing a section lives on its own page (/sections).
 
-import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GuestState, Program, Section, Stat } from '../lib/api';
 import { roleLabel } from '../lib/messages';
-import { firstName, GRACE_MS, guestStore, hhmm } from '../lib/util';
-import SectionSheet from '../components/SectionSheet';
-import { Button, Card, Hero, Icon, Seats } from '../components/ui';
+import { firstName, GRACE_MS, guestStore, hhmm, navigate } from '../lib/util';
+import BottomNav from '../components/BottomNav';
+import { freeSeats, useSectionSheet } from '../components/useSectionSheet';
+import { Button, Card, Hero, Icon } from '../components/ui';
 
 type Props = {
   guest: GuestState;
@@ -17,36 +17,17 @@ type Props = {
 };
 
 export default function Home({ guest, program, stats, now, refresh, onSwitchGuest }: Props) {
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [toast, setToast] = useState('');
-  const sectionsRef = useRef<HTMLLIElement>(null);
-
-  const byId = useMemo(() => new Map(program.sections.map((s) => [s.id, s])), [program]);
-  const free = (s: Section) => s.capacity - (stats.get(s.id)?.taken ?? 0);
-  const reg = guest.registration;
-  const current = reg ? byId.get(reg.section_id) : undefined;
-  const open = openId ? byId.get(openId) : undefined;
-
-  useEffect(() => {
-    if (!toast) return;
-    const t = setTimeout(() => setToast(''), 4000);
-    return () => clearTimeout(t);
-  }, [toast]);
-
-  const themes = useMemo(() => {
-    const groups = new Map<number, Section[]>();
-    for (const s of program.sections) groups.set(s.theme_no, [...(groups.get(s.theme_no) ?? []), s]);
-    return [...groups.entries()].sort(([a], [b]) => (a || 99) - (b || 99));
-  }, [program]);
+  const { openSection, ui, current, byId } = useSectionSheet({ guest, program, stats, now, refresh });
 
   const events = [...program.events].sort((a, b) => a.starts_at.localeCompare(b.starts_at) || a.sort - b.sort);
   const slot = events.find((e) => e.is_sections_slot);
   const slotStarted = slot ? now >= Date.parse(slot.starts_at) : false;
-
-  const scrollToSections = () => sectionsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const open = program.sections.filter((s) => !s.is_cancelled);
+  const freeTotal = open.reduce((n, s) => n + Math.max(0, freeSeats(s, stats)), 0);
+  const goSections = () => navigate('/sections');
 
   return (
-    <div className="min-h-dvh bg-ivory pb-16">
+    <div className="min-h-dvh bg-ivory pb-28">
       <Hero>
         <h1 className="font-display text-[26px] font-bold leading-tight">Сәлеметсіз бе, {firstName(guest.full_name)}!</h1>
       </Hero>
@@ -56,8 +37,8 @@ export default function Home({ guest, program, stats, now, refresh, onSwitchGues
           guest={guest}
           current={current}
           slotStarted={slotStarted}
-          onChoose={scrollToSections}
-          onOpen={() => current && setOpenId(current.id)}
+          onChoose={goSections}
+          onOpen={() => current && openSection(current.id)}
           role={guest.role ? byId.get(guest.role_section_id ?? '') : undefined}
         />
 
@@ -66,37 +47,24 @@ export default function Home({ guest, program, stats, now, refresh, onSwitchGues
         <ol className="relative mt-4 space-y-3 before:absolute before:bottom-3 before:left-[7px] before:top-3 before:w-px before:bg-gradient-to-b before:from-gold-400 before:to-gold-200">
           {events.map((e) =>
             e.is_sections_slot ? (
-              <li key={e.id} ref={sectionsRef} className="relative scroll-mt-4 pl-7">
+              <li key={e.id} className="relative pl-7">
                 <Dot strong />
-                <div className="hero-ground overflow-hidden rounded-3xl p-5 text-white">
+                {/* The whole section slot is one row here; the list itself is on /sections. */}
+                <button
+                  onClick={goSections}
+                  className="tap tap-card hero-ground block w-full cursor-pointer overflow-hidden rounded-3xl p-5 text-left text-white"
+                >
                   <p className="text-sm font-semibold text-gold-300 tabular-nums">
                     {hhmm(e.starts_at)}–{hhmm(e.ends_at)}
                   </p>
-                  <p className="mt-1 font-display text-lg font-semibold">Секциялық отырыстар</p>
-                  <p className="mt-1 text-sm text-white/80">Бір секцияны таңдап, алдын ала тіркеліңіз. Орын саны шектеулі.</p>
-                </div>
-                <div className="mt-3 space-y-6">
-                  {themes.map(([no, list]) => (
-                    <section key={no}>
-                      <h3 className="px-1 pt-2 text-sm leading-snug text-muted">
-                        {no ? <span className="mr-1 font-display font-semibold text-gold-700">{no}-секция</span> : null}
-                        {list[0].theme_title}
-                      </h3>
-                      <div className="mt-2.5 space-y-2.5">
-                        {list.map((s) => (
-                          <SectionCard
-                            key={s.id}
-                            section={s}
-                            free={free(s)}
-                            talks={program.talks.filter((t) => t.section_id === s.id).length}
-                            mine={reg?.section_id === s.id}
-                            onClick={() => setOpenId(s.id)}
-                          />
-                        ))}
-                      </div>
-                    </section>
-                  ))}
-                </div>
+                  <span className="mt-1 flex items-center justify-between gap-3">
+                    <span className="font-display text-lg font-semibold">Секциялық отырыстар</span>
+                    <Icon name="right" className="size-6 shrink-0 text-gold-300" />
+                  </span>
+                  <span className="mt-1 block text-sm text-white/80">
+                    {open.length} секция · <span className="font-semibold text-leaf-400">{freeTotal} бос орын</span>
+                  </span>
+                </button>
               </li>
             ) : (
               <li key={e.id} className="relative pl-7">
@@ -130,34 +98,8 @@ export default function Home({ guest, program, stats, now, refresh, onSwitchGues
         </button>
       </main>
 
-      {open && (
-        <SectionSheet
-          section={open}
-          talks={program.talks.filter((t) => t.section_id === open.id)}
-          free={free(open)}
-          guest={guest}
-          current={current}
-          now={now}
-          onClose={() => setOpenId(null)}
-          onChanged={async (msg) => {
-            setOpenId(null);
-            setToast(msg);
-            await refresh();
-          }}
-        />
-      )}
-
-      {toast && (
-        <div
-          role="status"
-          className="sheet-in fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-ink px-5 py-4 font-medium text-white shadow-xl"
-        >
-          <span className="foil-bg flex size-7 shrink-0 items-center justify-center rounded-full text-ink">
-            <Icon name="check" className="size-4" />
-          </span>
-          {toast}
-        </div>
-      )}
+      <BottomNav path="/" />
+      {ui}
     </div>
   );
 }
@@ -297,49 +239,5 @@ function Badge({ tone, icon, children }: { tone: keyof typeof badgeTones; icon: 
       <Icon name={icon} className="size-4" />
       {children}
     </span>
-  );
-}
-
-function SectionCard({
-  section,
-  free,
-  talks,
-  mine,
-  onClick,
-}: {
-  section: Section;
-  free: number;
-  talks: number;
-  mine: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      className={`tap tap-card block w-full cursor-pointer rounded-3xl bg-white p-4 text-left ring-1 ${
-        mine ? 'ring-2 ring-gold-400' : 'ring-line hover:ring-gold-300'
-      } ${section.is_cancelled ? 'opacity-60' : ''}`}
-    >
-      <div className="flex items-center justify-between gap-2">
-        <p className="font-display font-semibold text-ink">
-          {section.id === 'online' ? 'Онлайн' : section.id} <span className="font-sans font-medium text-muted">· {section.room}</span>
-        </p>
-        {mine ? (
-          <span className="foil-bg rounded-full px-2.5 py-0.5 text-xs font-bold text-ink">Сіздің секция</span>
-        ) : section.is_cancelled ? (
-          <span className="text-xs font-semibold text-red-700">Өтпейді</span>
-        ) : (
-          <Icon name="right" className="size-5 text-muted/60" />
-        )}
-      </div>
-      {section.moderator && <p className="mt-1 text-sm text-muted">Модератор: {section.moderator}</p>}
-      <p className="mt-0.5 flex items-center gap-1.5 text-sm text-muted">
-        <Icon name="mic" className="size-3.5" />
-        {talks ? `${talks} баяндамашы` : 'Баяндамалар кейін жарияланады'}
-      </p>
-      <div className="mt-3">
-        <Seats free={free} capacity={section.capacity} />
-      </div>
-    </button>
   );
 }
