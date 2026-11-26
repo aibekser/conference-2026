@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { api } from '../lib/api';
 import { digits, guestStore } from '../lib/util';
 import { Button, Card, ErrorText, Field, Hero, Icon } from '../components/ui';
+import logo from '../assets/nis-turkistan-logo.webp';
 
 type Step =
   | { kind: 'phone' }
@@ -152,6 +153,15 @@ export default function Identify({ onDone }: { onDone: () => void }) {
             </span>
           </Button>
         )}
+
+        {/* The logo has a white ground: multiply melts it into the ivory page. width/height reserve its space. */}
+        <img
+          src={logo}
+          alt="Назарбаев Зияткерлік мектебі, Түркістан"
+          width={480}
+          height={495}
+          className="fade-in mx-auto mt-8 w-[150px] mix-blend-multiply"
+        />
       </main>
     </div>
   );
