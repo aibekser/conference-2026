@@ -30,6 +30,17 @@ npm run sql -- private/guests.sql
 Leads: create the user in Supabase → Authentication → Users, then
 `insert into lead_emails values ('their@email');` and turn **off** "Allow new users to sign up".
 
+## Pages
+
+- `https://conference-2026-mu.vercel.app/`: guests (entrance QR)
+- `/d/<door code>`: door check-in (door posters)
+- `/leads`: organizers' dashboard: live counts per room, who is where, Excel export
+
+## Posters
+
+`npm run posters` writes `private/posters.pdf`: page 1 is the entrance poster, then one A4 page per section door.
+It lives in `private/` because door codes let anyone check in; print it, don't share it.
+
 ## Event-day checklist
 
 1. Leads test on the private link (test mode: door check-in works at any time).

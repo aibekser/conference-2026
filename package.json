@@ -7,10 +7,12 @@
   },
   "scripts": {
     "import:guests": "node scripts/import-guests.mjs",
-    "sql": "node scripts/run-sql.mjs"
+    "sql": "node scripts/run-sql.mjs",
+    "posters": "node scripts/posters.mjs"
   },
   "devDependencies": {
     "exceljs": "^4.4.0",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4"
   }
 }
