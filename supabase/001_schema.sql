@@ -20,7 +20,7 @@ create table guests (
 );
 create index guests_phone_key_idx on guests (phone_key);
 
--- The 25 rooms of the 11:30-12:30 section slot. Id is the number from the program: '1.1', '5.10', 'online'.
+-- The rooms of the 11:30-12:30 section slot (24 in the final program). Id is the number from the program: '1.1', '5.9', 'online'.
 create table sections (
   id           text primary key,
   theme_no     int  not null,          -- 1..5, 0 = online

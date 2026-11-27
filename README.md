@@ -2,7 +2,7 @@
 
 Section registration for the regional conference and the school's 5th anniversary, **28 November 2026**.
 
-Guests scan one QR poster, find themselves by phone number, and book one of 25 section rooms (11:30–12:30).
+Guests scan one QR poster, find themselves by phone number, and book one of 24 section rooms (11:30–12:30).
 There is no door check-in: guests only register. Leads watch registrations live on a read-only dashboard.
 
 ## Rules (all enforced in the database: `supabase/002_functions.sql`)
@@ -10,7 +10,7 @@ There is no door check-in: guests only register. Leads watch registrations live 
 | Rule | Detail |
 |---|---|
 | One section per guest | 11:30–12:30 is the only registration slot; booking another room switches the registration |
-| Capacity | 20 per room, АКТ залы 200 |
+| Capacity | 20 per room, Мәжіліс залы (4.1) 200 |
 | Booking closes | at 11:30; until then a guest may switch or cancel |
 | Seats | a registration keeps its seat all day (nobody scans at the door, so nothing is released) |
 | Moderators/speakers | matched by name from the program; can't book, they see their own room |
@@ -22,7 +22,7 @@ There is no door check-in: guests only register. Leads watch registrations live 
 npm install
 cp .env.example .env        # paste DATABASE_URL from Supabase
 npm run sql -- supabase/001_schema.sql supabase/002_functions.sql supabase/003_policies.sql supabase/seed_schedule.sql
-npm run import:guests -- "C:\Users\User\Desktop\Guests.xlsx"   # writes private/guests.sql (not in git)
+npm run import:guests -- "C:\Users\User\Documents\mero\Guests_final_list.xlsx"   # writes private/guests.sql (not in git)
 npm run sql -- private/guests.sql
 ```
 
@@ -50,3 +50,9 @@ The QR holds only the public site address, so print as many copies as you need a
 
 Edit `supabase/seed_schedule.sql` and re-run it, then `select * from refresh_roles();`.
 Section ids never change, so registrations survive re-imports.
+
+## Guest list updates
+
+`npm run import:guests -- <file.xlsx>` then `npm run sql -- private/guests.sql`.
+People are matched by name (list numbers change between versions), so their registrations survive;
+people no longer on the list are removed. Staff = yellow rows; if the file has none, existing staff flags are kept.
