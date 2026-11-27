@@ -18,13 +18,14 @@ type Props = {
   onChanged: (message: string) => void;
 };
 
-// Consecutive rows with the same topic → one item with several speakers.
+// Consecutive rows with the same topic and slot → one item with several speakers.
+type TalkItem = { topic: string | null; starts_at: string | null; ends_at: string | null; speakers: string[] };
 function groupTalks(talks: Talk[]) {
-  const out: { topic: string | null; speakers: string[] }[] = [];
+  const out: TalkItem[] = [];
   for (const t of talks) {
     const last = out.at(-1);
-    if (last && t.topic && last.topic === t.topic) last.speakers.push(t.speaker ?? '');
-    else out.push({ topic: t.topic, speakers: t.speaker ? [t.speaker] : [] });
+    if (last && t.topic && last.topic === t.topic && last.starts_at === t.starts_at) last.speakers.push(t.speaker ?? '');
+    else out.push({ topic: t.topic, starts_at: t.starts_at, ends_at: t.ends_at, speakers: t.speaker ? [t.speaker] : [] });
   }
   return out;
 }
@@ -167,6 +168,11 @@ export default function SectionSheet({ section, talks, free, guest, current, now
             <ol className="mt-2 space-y-3">
               {groupTalks(talks).map((t, i) => (
                 <li key={i} className="rounded-2xl bg-ivory p-3.5">
+                  {t.starts_at && (
+                    <p className="mb-1 text-xs font-semibold text-gold-700 tabular-nums">
+                      {hhmm(t.starts_at)}–{t.ends_at ? hhmm(t.ends_at) : ''}
+                    </p>
+                  )}
                   <p className={t.topic ? 'font-medium leading-snug text-ink' : 'italic text-muted'}>
                     {t.topic ?? 'Тақырыбы кейін жарияланады'}
                   </p>

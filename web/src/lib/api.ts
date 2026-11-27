@@ -21,7 +21,14 @@ export type Section = {
   is_cancelled: boolean;
   sort: number;
 };
-export type Talk = { section_id: string; topic: string | null; speaker: string | null; sort: number };
+export type Talk = {
+  section_id: string;
+  starts_at: string | null; // the talk's own slot (null for posters)
+  ends_at: string | null;
+  topic: string | null;
+  speaker: string | null;
+  sort: number;
+};
 export type OpenEvent = {
   id: number;
   starts_at: string;
@@ -70,7 +77,7 @@ export const api = {
   program: async (): Promise<Program> => {
     const [sections, talks, events] = await Promise.all([
       select<Section>('sections', 'id,theme_no,theme_title,moderator,room,capacity,starts_at,ends_at,is_cancelled,sort'),
-      select<Talk>('talks', 'section_id,topic,speaker,sort'),
+      select<Talk>('talks', 'section_id,starts_at,ends_at,topic,speaker,sort'),
       select<OpenEvent>('open_events', '*'),
     ]);
     return { sections, talks, events };

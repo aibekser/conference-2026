@@ -21,7 +21,7 @@ There is no door check-in: guests only register. Leads watch registrations live 
 ```bash
 npm install
 cp .env.example .env        # paste DATABASE_URL from Supabase
-npm run sql -- supabase/001_schema.sql supabase/002_functions.sql supabase/003_policies.sql supabase/seed_schedule.sql
+npm run sql -- supabase/001_schema.sql supabase/002_functions.sql supabase/003_policies.sql supabase/004_talk_times.sql supabase/seed_schedule.sql
 npm run import:guests -- "C:\Users\User\Documents\mero\Guests_final_list.xlsx"   # writes private/guests.sql (not in git)
 npm run sql -- private/guests.sql
 ```

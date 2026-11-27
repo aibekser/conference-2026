@@ -39,6 +39,8 @@ create table sections (
 create table talks (
   id         bigint generated always as identity primary key,
   section_id text not null references sections (id) on delete cascade,
+  starts_at  timestamptz,  -- the talk's own slot, e.g. 11:30-11:40 (null for posters)
+  ends_at    timestamptz,
   topic      text,
   speaker    text,
   sort       int not null default 0
