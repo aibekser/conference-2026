@@ -76,11 +76,13 @@ export default function Sections({ guest, program, stats, now, refresh }: Props)
               Тек бос орын барлар
               <span
                 aria-hidden
-                className={`relative h-6 w-10 rounded-full transition-colors duration-150 ${freeOnly ? 'bg-leaf-700' : 'bg-bronze-900/15'}`}
+                // shrink-0: a long label on a narrow phone must never squeeze the track (the knob would slide out)
+                className={`relative block h-6 w-10 shrink-0 rounded-full transition-colors duration-150 ${freeOnly ? 'bg-leaf-700' : 'bg-bronze-900/15'}`}
               >
+                {/* knob: 20px inside a 40px track, 2px margins → it travels exactly 16px */}
                 <span
-                  className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-transform duration-150 ${
-                    freeOnly ? 'translate-x-[18px]' : 'translate-x-0.5'
+                  className={`absolute left-0.5 top-0.5 size-5 rounded-full bg-white shadow transition-transform duration-150 ${
+                    freeOnly ? 'translate-x-4' : 'translate-x-0'
                   }`}
                 />
               </span>
