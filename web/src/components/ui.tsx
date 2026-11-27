@@ -235,3 +235,17 @@ export function Icon({ name, className = 'size-5', label }: { name: IconName; cl
     </svg>
   );
 }
+
+/** Green "ҚАЗІР" chip with a pulsing dot. */
+export function LiveBadge({ dark = false, label = 'Қазір' }: { dark?: boolean; label?: string }) {
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider ${
+        dark ? 'bg-leaf-400 text-ink' : 'bg-leaf-700 text-white'
+      }`}
+    >
+      <span aria-hidden className="live-dot relative size-1.5 rounded-full bg-current" />
+      {label}
+    </span>
+  );
+}

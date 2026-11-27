@@ -56,3 +56,13 @@ Section ids never change, so registrations survive re-imports.
 `npm run import:guests -- <file.xlsx>` then `npm run sql -- private/guests.sql`.
 People are matched by name (list numbers change between versions), so their registrations survive;
 people no longer on the list are removed. Staff = yellow rows; if the file has none, existing staff flags are kept.
+
+## "Now" marks and preview
+
+On the day, "Менің күнім" marks the current event (ҚАЗІР), labels the next one with a countdown and fades
+past events; inside a section the talk on stage is outlined. The clock is the server's (via the Date header),
+so phones with a wrong clock still switch together.
+
+To see it before the day, open `https://conference-2026-mu.vercel.app/?now=2026-11-28T11:45` (Turkestan time).
+A bar at the top shows the pretend time; "Шығу" (or `?now=off`) ends it. Preview only changes what the screen
+shows: booking still follows the real time in the database.

@@ -4,7 +4,8 @@ import { useState, type ReactNode } from 'react';
 import { api, type GuestState, type Section, type Talk } from '../lib/api';
 import { bookMessage, cancelMessage } from '../lib/messages';
 import { hhmm, sectionName } from '../lib/util';
-import { Button, Icon, Seats } from './ui';
+import { Button, Icon, LiveBadge, Seats } from './ui';
+import { phaseOf } from '../lib/clock';
 import { confetti } from '../lib/confetti';
 
 type Props = {
@@ -166,11 +167,19 @@ export default function SectionSheet({ section, talks, free, guest, current, now
             <p className="mt-2 text-muted">Кейін жарияланады</p>
           ) : (
             <ol className="mt-2 space-y-3">
-              {groupTalks(talks).map((t, i) => (
-                <li key={i} className="rounded-2xl bg-ivory p-3.5">
+              {groupTalks(talks).map((t, i) => {
+                // The talk on stage right now is outlined; finished ones fade.
+                const phase = t.starts_at && t.ends_at ? phaseOf(t.starts_at, t.ends_at, now) : 'future';
+                return (
+                <li
+                  key={i}
+                  aria-current={phase === 'now' ? 'time' : undefined}
+                  className={`rounded-2xl bg-ivory p-3.5 ${phase === 'now' ? 'ring-2 ring-leaf-500' : ''} ${phase === 'past' ? 'opacity-55' : ''}`}
+                >
                   {t.starts_at && (
-                    <p className="mb-1 text-xs font-semibold text-gold-700 tabular-nums">
+                    <p className="mb-1 flex items-center gap-2 text-xs font-semibold text-gold-700 tabular-nums">
                       {hhmm(t.starts_at)}–{t.ends_at ? hhmm(t.ends_at) : ''}
+                      {phase === 'now' && <LiveBadge />}
                     </p>
                   )}
                   <p className={t.topic ? 'font-medium leading-snug text-ink' : 'italic text-muted'}>
@@ -178,7 +187,8 @@ export default function SectionSheet({ section, talks, free, guest, current, now
                   </p>
                   {t.speakers.length > 0 && <p className="mt-1 flex gap-1.5 text-sm text-muted"><Icon name="mic" className="mt-0.5 size-3.5 shrink-0" />{t.speakers.join(', ')}</p>}
                 </li>
-              ))}
+                );
+              })}
             </ol>
           )}
 

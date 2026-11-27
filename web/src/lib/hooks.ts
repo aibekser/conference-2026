@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, type GuestState, type Program, type Stat } from './api';
 import { guestStore } from './util';
+import { appNow, onClockChange } from './clock';
 
 // The program barely changes: load once per page view, refresh every 5 minutes.
 export function useProgram() {
@@ -68,12 +69,18 @@ export function useGuest() {
   return { guest, refresh, setGuest };
 }
 
-// Re-render every 30 s so time-based states (closed, missed) update by themselves.
-export function useNow(intervalMs = 30_000) {
-  const [now, setNow] = useState(Date.now());
+// Re-render every 15 s so time-based states ("now", "next", closed) update by themselves.
+// The time comes from lib/clock.ts (server-corrected, and shifted in preview mode).
+export function useNow(intervalMs = 15_000) {
+  const [now, setNow] = useState(appNow);
   useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), intervalMs);
-    return () => clearInterval(t);
+    const tick = () => setNow(appNow());
+    const t = setInterval(tick, intervalMs);
+    const off = onClockChange(tick);
+    return () => {
+      clearInterval(t);
+      off();
+    };
   }, [intervalMs]);
   return now;
 }
