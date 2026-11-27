@@ -10,9 +10,11 @@
 -- table, which is locked for the browser (see 003_policies.sql).
 -- Safe to re-run: every function is `create or replace`.
 
--- How long a registered seat is held after the section starts.
-create or replace function grace_period() returns interval
-language sql immutable as $$ select interval '10 minutes' $$;
+-- Door check-in was dropped (2026-11-27): guests only register, nobody scans at the door.
+-- These remove the old door functions from a database that already has them.
+drop function if exists check_in(uuid, text);
+drop function if exists grace_period();
+drop function if exists section_stats(); -- its return columns changed (no checked_in), so it must be re-created
 
 -- "+7 (700) 123-45-67", "87001234567", "7001234567" -> "7001234567"
 create or replace function phone_key(p text) returns text
@@ -25,26 +27,20 @@ language sql immutable as $$
   select lower(regexp_replace(trim(coalesce(p, '')), '\s+', ' ', 'g'))
 $$;
 
--- Seats currently held in a section. A registration holds a seat while
---   it's active AND (the guest checked in OR we're still before start + grace).
--- After start + 10 min, registered-but-absent guests stop holding a seat (no cron job needed).
+-- Seats taken in a section: every active registration holds its seat for the whole day.
 create or replace function seats_taken(p_section_id text) returns int
 language sql stable as $$
   select count(*)::int
   from registrations r
-  join sections s on s.id = r.section_id
   where r.section_id = p_section_id
     and r.status = 'active'
-    and (r.checked_in_at is not null or now() < s.starts_at + grace_period())
 $$;
 
 -- Live counters for the guest screen. Counts only, no names.
 create or replace function section_stats()
-returns table (section_id text, capacity int, taken int, checked_in int)
+returns table (section_id text, capacity int, taken int)
 language sql stable security definer set search_path = public as $$
-  select s.id, s.capacity, seats_taken(s.id),
-         (select count(*)::int from registrations r
-          where r.section_id = s.id and r.status = 'active' and r.checked_in_at is not null)
+  select s.id, s.capacity, seats_taken(s.id)
   from sections s
 $$;
 
@@ -89,7 +85,6 @@ begin
 end $$;
 
 -- Everything the guest's "My day" screen needs.
--- registration.state: 'booked' | 'checked_in' | 'missed' (seat released after start + grace)
 create or replace function guest_state(p_guest_id uuid) returns json
 language sql stable security definer set search_path = public as $$
   select json_build_object(
@@ -98,14 +93,8 @@ language sql stable security definer set search_path = public as $$
     'role', g.role,
     'role_section_id', g.role_section_id,
     'registration', (
-      select json_build_object(
-        'section_id', r.section_id,
-        'source', r.source,
-        'state', case
-          when r.checked_in_at is not null then 'checked_in'
-          when now() >= s.starts_at + grace_period() then 'missed'
-          else 'booked' end)
-      from registrations r join sections s on s.id = r.section_id
+      select json_build_object('section_id', r.section_id)
+      from registrations r
       where r.guest_id = g.id and r.status = 'active'
     ))
   from guests g where g.id = p_guest_id
@@ -148,74 +137,15 @@ begin
   return json_build_object('ok', true, 'code', case when cur.id is null then 'booked' else 'switched' end);
 end $$;
 
--- codes: cancelled | nothing | checked_in
+-- codes: cancelled | nothing
 create or replace function cancel_registration(p_guest_id uuid) returns json
 language plpgsql security definer set search_path = public as $$
 declare cur registrations;
 begin
   select * into cur from registrations where guest_id = p_guest_id and status = 'active' for update;
   if not found then return json_build_object('ok', true, 'code', 'nothing'); end if;
-  if cur.checked_in_at is not null then
-    return json_build_object('ok', false, 'code', 'checked_in');
-  end if;
   update registrations set status = 'cancelled', cancelled_at = now() where id = cur.id;
   return json_build_object('ok', true, 'code', 'cancelled');
-end $$;
-
--- Door poster scan. p_token comes from the QR code on the door.
--- codes: checked_in | already | full | too_early | ended | cancelled | has_role | bad_qr | not_found
--- On success also returns section_id, so the screen can say "Welcome to 1.1, ФМ-101".
-create or replace function check_in(p_guest_id uuid, p_token text) returns json
-language plpgsql security definer set search_path = public as $$
-declare
-  g    guests;
-  s    sections;
-  cur  registrations;
-  test boolean;
-begin
-  select * into s from sections where door_token = p_token for update;
-  if not found then return json_build_object('ok', false, 'code', 'bad_qr'); end if;
-
-  select * into g from guests where id = p_guest_id for update;
-  if not found then return json_build_object('ok', false, 'code', 'not_found'); end if;
-  if g.role is not null then
-    return json_build_object('ok', false, 'code', 'has_role', 'section_id', g.role_section_id);
-  end if;
-  if s.is_cancelled then return json_build_object('ok', false, 'code', 'cancelled', 'section_id', s.id); end if;
-  if now() > s.ends_at then return json_build_object('ok', false, 'code', 'ended', 'section_id', s.id); end if;
-
-  -- Outside test mode, door check-in opens 30 min before start
-  -- (so a morning scan in the corridor doesn't count as attendance).
-  select test_mode into test from app_settings;
-  if not test and now() < s.starts_at - interval '30 minutes' then
-    return json_build_object('ok', false, 'code', 'too_early', 'section_id', s.id);
-  end if;
-
-  select * into cur from registrations where guest_id = g.id and status = 'active' for update;
-
-  -- Registered for this room
-  if found and cur.section_id = s.id then
-    if cur.checked_in_at is not null then
-      return json_build_object('ok', true, 'code', 'already', 'section_id', s.id);
-    end if;
-    -- Arrived after the grace period: their seat was released, so they need a free one like a walk-in.
-    if now() >= s.starts_at + grace_period() and seats_taken(s.id) >= s.capacity then
-      return json_build_object('ok', false, 'code', 'full', 'section_id', s.id);
-    end if;
-    update registrations set checked_in_at = now() where id = cur.id;
-    return json_build_object('ok', true, 'code', 'checked_in', 'section_id', s.id);
-  end if;
-
-  -- Not registered here (or registered elsewhere): needs a free seat
-  if seats_taken(s.id) >= s.capacity then
-    return json_build_object('ok', false, 'code', 'full', 'section_id', s.id);
-  end if;
-  if cur.id is not null then
-    update registrations set status = 'cancelled', cancelled_at = now() where id = cur.id;
-  end if;
-  insert into registrations (guest_id, section_id, source, checked_in_at)
-  values (g.id, s.id, 'door', now());
-  return json_build_object('ok', true, 'code', 'checked_in', 'section_id', s.id);
 end $$;
 
 -- Marks moderators and speakers by matching names in the program against the guest list.
@@ -259,6 +189,5 @@ grant execute on function create_walkin(text, text)       to anon, authenticated
 grant execute on function guest_state(uuid)               to anon, authenticated;
 grant execute on function book_section(uuid, text)        to anon, authenticated;
 grant execute on function cancel_registration(uuid)       to anon, authenticated;
-grant execute on function check_in(uuid, text)            to anon, authenticated;
 grant execute on function is_lead()                       to authenticated;
 -- refresh_roles(), seats_taken(), etc. are internal: run them from the SQL Editor.

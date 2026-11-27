@@ -7,3 +7,4 @@ dist/
 private/
 *.xlsx
 .taste-skill/
+*.tsbuildinfo

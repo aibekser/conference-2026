@@ -1,5 +1,4 @@
 // Routes:  /          → identify (first visit) or "My day"
-//          /d/<token> → door check-in (identifies first if needed, then checks in)
 //          /sections  → choosing a section (theme chips, free-seat filter)
 //          /leads     → organizers' dashboard (login)
 
@@ -8,7 +7,6 @@ import { useGuest, useNow, useProgram, useStats } from './lib/hooks';
 import Identify from './pages/Identify';
 import Home from './pages/Home';
 import Sections from './pages/Sections';
-import Door from './pages/Door';
 import { Spinner } from './components/ui';
 
 function usePath() {
@@ -47,24 +45,8 @@ function GuestApp({ path }: { path: string }) {
   }, [refreshGuest, refreshStats]);
   const forget = useCallback(() => setGuest(null), [setGuest]);
 
-  const doorToken = path.match(/^\/d\/([\w-]+)/)?.[1];
-
   if (guest === undefined) return <Spinner />;
   if (guest === null) return <Identify onDone={refreshGuest} />;
-
-  if (doorToken) {
-    return (
-      <Door
-        token={doorToken}
-        guest={guest}
-        program={program}
-        stats={stats}
-        now={now}
-        onChanged={refreshAll}
-        onUnknownGuest={forget}
-      />
-    );
-  }
 
   if (!program) {
     return error ? (

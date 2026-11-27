@@ -2,7 +2,6 @@
 
 // Turkestan is UTC+5. Formatting by a fixed offset avoids depending on the phone's timezone database.
 const OFFSET_MS = 5 * 60 * 60 * 1000;
-export const GRACE_MS = 10 * 60 * 1000; // keep in sync with grace_period() in 002_functions.sql
 
 export function hhmm(iso: string | number): string {
   const d = new Date((typeof iso === 'number' ? iso : Date.parse(iso)) + OFFSET_MS);

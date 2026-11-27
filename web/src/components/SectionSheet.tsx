@@ -76,12 +76,11 @@ export default function SectionSheet({ section, talks, free, guest, current, now
       return <Note>Сіз {guest.role_section_id} секциясында жұмыс істейсіз, тіркелудің қажеті жоқ.</Note>;
     }
     if (section.is_cancelled) return <Note tone="red">Бұл секция өтпейді.</Note>;
-    if (isMine && reg?.state === 'checked_in') return <Note tone="green">Сіз осы секциядасыз ✓</Note>;
     if (started) {
-      return (
-        <Note>
-          Онлайн тіркеу жабылды. Бос орын болса, бөлме есігіндегі QR-кодты сканерлеп кіре аласыз.
-        </Note>
+      return isMine ? (
+        <Note tone="green">Сіз осы секцияға тіркелгенсіз.</Note>
+      ) : (
+        <Note>Тіркеу жабылды: секциялар басталып кетті.</Note>
       );
     }
     if (isMine) {
@@ -95,7 +94,7 @@ export default function SectionSheet({ section, talks, free, guest, current, now
       );
     }
     if (free <= 0) return <Note tone="red">Орын қалмады.</Note>;
-    if (current && reg?.state !== 'missed') {
+    if (current) {
       return confirmSwitch ? (
         <>
           <Note>

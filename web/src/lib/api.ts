@@ -32,23 +32,20 @@ export type OpenEvent = {
   is_sections_slot: boolean;
   sort: number;
 };
-export type Stat = { section_id: string; capacity: number; taken: number; checked_in: number };
+export type Stat = { section_id: string; capacity: number; taken: number };
 export type Program = { sections: Section[]; talks: Talk[]; events: OpenEvent[] };
 
-export type RegistrationState = 'booked' | 'checked_in' | 'missed';
 export type GuestState = {
   id: string;
   full_name: string;
   role: 'moderator' | 'speaker' | null;
   role_section_id: string | null;
-  registration: { section_id: string; source: 'online' | 'door'; state: RegistrationState } | null;
+  registration: { section_id: string } | null;
 };
 
 export type BookCode = 'booked' | 'switched' | 'already' | 'full' | 'closed' | 'cancelled' | 'has_role' | 'not_found';
-export type CancelCode = 'cancelled' | 'nothing' | 'checked_in';
-export type CheckInCode =
-  | 'checked_in' | 'already' | 'full' | 'too_early' | 'ended' | 'cancelled' | 'has_role' | 'bad_qr' | 'not_found';
-export type Result<C> = { ok: boolean; code: C; section_id?: string };
+export type CancelCode = 'cancelled' | 'nothing';
+export type Result<C> = { ok: boolean; code: C };
 
 async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
   const { data, error } = await supabase.rpc(fn, args);
@@ -69,8 +66,6 @@ export const api = {
   book: (guestId: string, sectionId: string) =>
     rpc<Result<BookCode>>('book_section', { p_guest_id: guestId, p_section_id: sectionId }),
   cancel: (guestId: string) => rpc<Result<CancelCode>>('cancel_registration', { p_guest_id: guestId }),
-  checkIn: (guestId: string, token: string) =>
-    rpc<Result<CheckInCode>>('check_in', { p_guest_id: guestId, p_token: token }),
   stats: () => rpc<Stat[]>('section_stats'),
   program: async (): Promise<Program> => {
     const [sections, talks, events] = await Promise.all([

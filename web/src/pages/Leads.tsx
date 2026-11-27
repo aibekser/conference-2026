@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { api, supabase, type Program, type Section } from '../lib/api';
-import { GRACE_MS, hhmm } from '../lib/util';
+import { hhmm } from '../lib/util';
 import { Button, ErrorText, Spinner } from '../components/ui';
 
 type LeadGuest = {
@@ -23,24 +23,18 @@ type LeadGuest = {
 type LeadReg = {
   guest_id: string;
   section_id: string;
-  source: 'online' | 'door';
   created_at: string;
-  checked_in_at: string | null;
 };
-export type Status = 'checked_in' | 'booked' | 'missed' | 'none' | 'role';
+export type Status = 'booked' | 'none' | 'role';
 export type Row = LeadGuest & { reg: LeadReg | null; section: Section | null; status: Status };
 
 export const statusLabel: Record<Status, string> = {
-  checked_in: 'Келді',
   booked: 'Тіркелген',
-  missed: 'Келмеді',
   none: 'Тіркелмеген',
   role: 'Модератор / баяндамашы',
 };
 const statusTone: Record<Status, string> = {
-  checked_in: 'bg-leaf-100 text-leaf-800',
-  booked: 'bg-gold-200 text-gold-700',
-  missed: 'bg-amber-100 text-amber-800',
+  booked: 'bg-leaf-100 text-leaf-800',
   none: 'bg-slate-100 text-muted',
   role: 'bg-violet-100 text-violet-800',
 };
@@ -148,7 +142,7 @@ async function loadAll() {
       .range(0, 4999),
     supabase
       .from('registrations')
-      .select('guest_id,section_id,source,created_at,checked_in_at')
+      .select('guest_id,section_id,created_at')
       .eq('status', 'active')
       .range(0, 4999),
   ]);
@@ -157,11 +151,9 @@ async function loadAll() {
   return { program, guests: guests.data as LeadGuest[], regs: regs.data as LeadReg[] };
 }
 
-function statusOf(g: LeadGuest, reg: LeadReg | null, section: Section | null, now: number): Status {
+function statusOf(g: LeadGuest, reg: LeadReg | null, section: Section | null): Status {
   if (g.role) return 'role';
-  if (!reg || !section) return 'none';
-  if (reg.checked_in_at) return 'checked_in';
-  return now >= Date.parse(section.starts_at) + GRACE_MS ? 'missed' : 'booked';
+  return reg && section ? 'booked' : 'none';
 }
 
 type Data = { program: Program; guests: LeadGuest[]; regs: LeadReg[] };
@@ -198,23 +190,20 @@ function Dashboard({ email }: { email: string }) {
     return data.guests.map((g) => {
       const reg = regBy.get(g.id) ?? null;
       const section = reg ? (secBy.get(reg.section_id) ?? null) : null;
-      return { ...g, reg, section, status: statusOf(g, reg, section, now) };
+      return { ...g, reg, section, status: statusOf(g, reg, section) };
     });
-  }, [data, now]);
+  }, [data]);
 
   if (!data) return error ? <Spinner label={error} /> : <Spinner />;
 
   const sections = data.program.sections;
   const count = (f: (r: Row) => boolean) => rows.filter(f).length;
-  const holding = (r: Row) => r.status === 'booked' || r.status === 'checked_in';
   const capacity = sections.filter((s) => !s.is_cancelled).reduce((a, s) => a + s.capacity, 0);
-  const taken = count(holding);
+  const taken = count((r) => r.status === 'booked');
 
   const kpis = [
     { label: 'Тізімдегі қонақтар', value: count((r) => !r.is_walkin), sub: `оның ішінде ${count((r) => !r.is_walkin && r.is_staff)} қызметкер` },
     { label: 'Секцияға тіркелген', value: count((r) => r.reg !== null), sub: `${count((r) => r.reg !== null && r.is_staff)} қызметкер · ${count((r) => r.reg !== null && !r.is_staff)} сырттан` },
-    { label: 'Келді (QR)', value: count((r) => r.status === 'checked_in'), sub: `${count((r) => r.status === 'checked_in' && r.is_staff)} қызметкер · ${count((r) => r.status === 'checked_in' && !r.is_staff)} сырттан` },
-    { label: 'Келмеді', value: count((r) => r.status === 'missed'), sub: 'орны босатылды' },
     { label: 'Тізімде жоқ, жаңа', value: count((r) => r.is_walkin), sub: 'өздері тіркелген' },
     { label: 'Бос орын', value: Math.max(0, capacity - taken), sub: `барлығы ${capacity}` },
   ];
@@ -254,7 +243,7 @@ function Dashboard({ email }: { email: string }) {
       <main className="mx-auto max-w-6xl px-4 py-5">
         {error && <p className="mb-3 rounded-xl bg-red-50 p-3 text-sm font-medium text-red-800">{error}</p>}
 
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
           {kpis.map((k) => (
             <div key={k.label} className="rounded-3xl bg-white p-4 ring-1 ring-line">
               <p className="text-sm text-muted">{k.label}</p>
@@ -300,11 +289,9 @@ function SectionsView({ sections, rows, onOpen }: { sections: Section[]; rows: R
     <div className="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
       {sections.map((s) => {
         const people = rows.filter((r) => r.reg?.section_id === s.id);
-        const checked = people.filter((r) => r.status === 'checked_in').length;
-        const booked = people.filter((r) => r.status === 'booked').length;
-        const missed = people.filter((r) => r.status === 'missed').length;
-        const free = s.capacity - checked - booked;
-        const pct = (n: number) => `${Math.min(100, (n / s.capacity) * 100)}%`;
+        const booked = people.length;
+        const free = s.capacity - booked;
+        const pct = `${Math.min(100, (booked / s.capacity) * 100)}%`;
         return (
           <button
             key={s.id}
@@ -320,17 +307,13 @@ function SectionsView({ sections, rows, onOpen }: { sections: Section[]; rows: R
               </p>
             </div>
             <p className="mt-0.5 truncate text-sm text-muted">{s.moderator ?? '—'}</p>
-            {/* green = came, blue = registered, not yet scanned */}
-            <div className="mt-3 flex h-2.5 overflow-hidden rounded-full bg-slate-200">
-              <div className="bg-leaf-500" style={{ width: pct(checked) }} />
-              <div className="bg-gold-400" style={{ width: pct(booked) }} />
+            <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-slate-200">
+              <div className={`h-full ${free <= 0 ? 'bg-red-500' : 'bg-leaf-500'}`} style={{ width: pct }} />
             </div>
-            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm tabular-nums">
-              <span className="text-leaf-700">Келді {checked}</span>
-              <span className="text-gold-700">Күтілуде {booked}</span>
-              {missed > 0 && <span className="text-amber-700">Келмеді {missed}</span>}
-              <span className="text-muted">/ {s.capacity}</span>
-            </div>
+            <p className="mt-2 text-sm tabular-nums">
+              <span className="font-semibold text-ink">Тіркелген {booked}</span>
+              <span className="text-muted"> / {s.capacity}</span>
+            </p>
           </button>
         );
       })}
@@ -339,8 +322,7 @@ function SectionsView({ sections, rows, onOpen }: { sections: Section[]; rows: R
 }
 
 function SectionPeople({ section, rows, onClose }: { section: Section; rows: Row[]; onClose: () => void }) {
-  const order: Status[] = ['checked_in', 'booked', 'missed'];
-  const sorted = [...rows].sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status) || a.full_name.localeCompare(b.full_name));
+  const sorted = [...rows].sort((a, b) => a.full_name.localeCompare(b.full_name));
   return (
     <div className="fixed inset-0 z-40 flex justify-end bg-ink/50" onClick={onClose}>
       <div className="h-full w-full max-w-lg overflow-y-auto bg-white" onClick={(e) => e.stopPropagation()}>
@@ -371,13 +353,8 @@ function SectionPeople({ section, rows, onClose }: { section: Section; rows: Row
                   </p>
                   <p className="truncate text-sm text-muted">{r.workplace ?? r.phone ?? ''}</p>
                 </div>
-                <div className="shrink-0 text-right">
-                  <Tag className={statusTone[r.status]}>{statusLabel[r.status]}</Tag>
-                  <p className="mt-1 text-xs text-slate-400 tabular-nums">
-                    {r.reg?.checked_in_at ? hhmm(r.reg.checked_in_at) : ''}
-                    {r.reg?.source === 'door' ? ' · есікте' : ''}
-                  </p>
-                </div>
+                {/* when they registered */}
+                <p className="shrink-0 pt-0.5 text-xs text-slate-400 tabular-nums">{r.reg ? hhmm(r.reg.created_at) : ''}</p>
               </li>
             ))}
           </ol>
@@ -390,8 +367,6 @@ function SectionPeople({ section, rows, onClose }: { section: Section; rows: Row
 const filters: { id: string; label: string; test: (r: Row) => boolean }[] = [
   { id: 'all', label: 'Барлығы', test: () => true },
   { id: 'reg', label: 'Тіркелген', test: (r) => r.reg !== null },
-  { id: 'in', label: 'Келді', test: (r) => r.status === 'checked_in' },
-  { id: 'missed', label: 'Келмеді', test: (r) => r.status === 'missed' },
   { id: 'none', label: 'Тіркелмеген', test: (r) => r.status === 'none' },
   { id: 'walkin', label: 'Жаңа', test: (r) => r.is_walkin },
   { id: 'staff', label: 'Қызметкерлер', test: (r) => r.is_staff },
@@ -490,8 +465,6 @@ async function exportExcel(rows: Row[], sections: Section[], now: number) {
     { header: 'Модератор', key: 'moderator', width: 32 },
     { header: 'Орын', key: 'capacity', width: 8 },
     { header: 'Тіркелген', key: 'reg', width: 11 },
-    { header: 'Келді', key: 'in', width: 8 },
-    { header: 'Келмеді', key: 'missed', width: 9 },
     { header: 'Қызметкер', key: 'staff', width: 11 },
     { header: 'Сырттан', key: 'ext', width: 9 },
   ];
@@ -503,8 +476,6 @@ async function exportExcel(rows: Row[], sections: Section[], now: number) {
       moderator: s.moderator ?? '',
       capacity: s.capacity,
       reg: p.length,
-      in: p.filter((r) => r.status === 'checked_in').length,
-      missed: p.filter((r) => r.status === 'missed').length,
       staff: p.filter((r) => r.is_staff).length,
       ext: p.filter((r) => !r.is_staff).length,
     });
@@ -522,8 +493,7 @@ async function exportExcel(rows: Row[], sections: Section[], now: number) {
     { header: 'Секция', key: 'section', width: 10 },
     { header: 'Бөлме', key: 'room', width: 14 },
     { header: 'Күйі', key: 'status', width: 24 },
-    { header: 'Келген уақыты', key: 'time', width: 12 },
-    { header: 'Қайдан тіркелді', key: 'source', width: 14 },
+    { header: 'Тіркелген уақыты', key: 'time', width: 14 },
   ];
   for (const r of rows) {
     all.addRow({
@@ -537,8 +507,7 @@ async function exportExcel(rows: Row[], sections: Section[], now: number) {
       section: r.section?.id ?? r.role_section_id ?? '',
       room: r.section?.room ?? '',
       status: statusLabel[r.status],
-      time: r.reg?.checked_in_at ? hhmm(r.reg.checked_in_at) : '',
-      source: r.reg ? (r.reg.source === 'door' ? 'есікте' : 'онлайн') : '',
+      time: r.reg ? hhmm(r.reg.created_at) : '',
     });
   }
 

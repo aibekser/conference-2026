@@ -8,7 +8,7 @@
   "scripts": {
     "import:guests": "node scripts/import-guests.mjs",
     "sql": "node scripts/run-sql.mjs",
-    "posters": "node scripts/posters.mjs"
+    "poster": "node scripts/poster.mjs"
   },
   "devDependencies": {
     "exceljs": "^4.4.0",

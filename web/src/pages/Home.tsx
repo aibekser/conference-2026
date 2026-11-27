@@ -2,7 +2,7 @@
 
 import type { GuestState, Program, Section, Stat } from '../lib/api';
 import { roleLabel } from '../lib/messages';
-import { firstName, GRACE_MS, guestStore, hhmm, navigate } from '../lib/util';
+import { firstName, guestStore, hhmm, navigate } from '../lib/util';
 import BottomNav from '../components/BottomNav';
 import { freeSeats, useSectionSheet } from '../components/useSectionSheet';
 import { Button, Card, Hero, Icon } from '../components/ui';
@@ -152,30 +152,6 @@ function StatusCard({
         {current.id === 'online' ? 'Онлайн секция' : `${current.id} секция`} · {current.room}
       </p>
     );
-    if (reg.state === 'checked_in') {
-      return (
-        <Card className="sheet-in">
-          <Badge tone="green" icon="check">
-            Сіз секциядасыз
-          </Badge>
-          {where}
-        </Card>
-      );
-    }
-    if (reg.state === 'missed') {
-      return (
-        <Card className="sheet-in">
-          <Badge tone="amber" icon="clock">
-            Орныңыз босатылды
-          </Badge>
-          {where}
-          <p className="mt-2 text-sm text-muted">
-            Секция басталғаннан кейін {GRACE_MS / 60000} минут ішінде келмедіңіз. Бос орын болса, бөлме есігіндегі
-            QR-кодты сканерлеп кіре аласыз.
-          </p>
-        </Card>
-      );
-    }
     return (
       <Card className="sheet-in">
         <Badge tone="gold" icon="check">
@@ -188,19 +164,17 @@ function StatusCard({
           </span>
           {current.moderator ? ` · Модератор: ${current.moderator}` : ''}
         </p>
-        <ul className="mt-4 space-y-2 text-sm text-muted">
-          <li className="flex gap-2.5">
-            <Icon name="scan" className="mt-0.5 size-4 shrink-0 text-gold-700" />
-            Бөлмеге кіргенде есіктегі QR-кодты сканерлеңіз.
-          </li>
-          <li className="flex gap-2.5">
-            <Icon name="clock" className="mt-0.5 size-4 shrink-0 text-gold-700" />
-            Орныңыз секция басталғаннан кейін {GRACE_MS / 60000} минут сақталады.
-          </li>
-        </ul>
-        <Button variant="secondary" className="mt-5 w-full" onClick={onOpen}>
-          Толығырақ / өзгерту
-        </Button>
+        {!slotStarted && (
+          <>
+            <p className="mt-4 flex gap-2.5 text-sm text-muted">
+              <Icon name="clock" className="mt-0.5 size-4 shrink-0 text-gold-700" />
+              Секцияны {hhmm(current.starts_at)}-ға дейін ауыстыруға немесе тіркеуден бас тартуға болады.
+            </p>
+            <Button variant="secondary" className="mt-5 w-full" onClick={onOpen}>
+              Толығырақ / өзгерту
+            </Button>
+          </>
+        )}
       </Card>
     );
   }
@@ -208,10 +182,8 @@ function StatusCard({
   if (slotStarted) {
     return (
       <Card className="sheet-in">
-        <p className="font-display font-semibold text-ink">Онлайн тіркеу жабылды</p>
-        <p className="mt-1.5 text-muted">
-          Бос орын болса, бөлме есігіндегі QR-кодты сканерлеп кіре аласыз. Постерлік сессия (Спорт зал) барлығына ашық.
-        </p>
+        <p className="font-display font-semibold text-ink">Секцияға тіркеу жабылды</p>
+        <p className="mt-1.5 text-muted">Постерлік сессия (Спорт зал) барлығына ашық.</p>
       </Card>
     );
   }

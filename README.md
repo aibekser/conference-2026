@@ -2,8 +2,8 @@
 
 Section registration for the regional conference and the school's 5th anniversary, **28 November 2026**.
 
-Guests scan a QR code, find themselves by phone number, and book one of 25 section rooms (11:30–12:30).
-A QR poster on each door checks them in. Leads watch everything live on a read-only dashboard.
+Guests scan one QR poster, find themselves by phone number, and book one of 25 section rooms (11:30–12:30).
+There is no door check-in: guests only register. Leads watch registrations live on a read-only dashboard.
 
 ## Rules (all enforced in the database: `supabase/002_functions.sql`)
 
@@ -11,9 +11,8 @@ A QR poster on each door checks them in. Leads watch everything live on a read-o
 |---|---|
 | One section per guest | 11:30–12:30 is the only registration slot; booking another room switches the registration |
 | Capacity | 20 per room, АКТ залы 200 |
-| Online booking closes | at 11:30 |
-| No-shows | 10 min after start, registered guests who haven't checked in lose their seat |
-| Door check-in | registered → checked in; not registered + free seat → registered and checked in; full → refused |
+| Booking closes | at 11:30; until then a guest may switch or cancel |
+| Seats | a registration keeps its seat all day (nobody scans at the door, so nothing is released) |
 | Moderators/speakers | matched by name from the program; can't book, they see their own room |
 | Walk-ins | guests not on the list register with name + phone |
 
@@ -34,21 +33,20 @@ Leads: create the user in Supabase → Authentication → Users, then
 
 - `https://conference-2026-mu.vercel.app/`: guests (entrance QR)
 - `/sections`: choosing a section (theme chips, "free seats only" switch)
-- `/d/<door code>`: door check-in (door posters)
 - `/leads`: organizers' dashboard: live counts per room, who is where, Excel export
 
-## Posters
+## Poster
 
-`npm run posters` writes `private/posters.pdf`: page 1 is the entrance poster, then one A4 page per section door.
-It lives in `private/` because door codes let anyone check in; print it, don't share it.
+`npm run poster` writes `private/poster.pdf`: one A4 page with the QR code to the app and how-to steps in Kazakh.
+The QR holds only the public site address, so print as many copies as you need and hang them anywhere.
 
 ## Event-day checklist
 
-1. Leads test on the private link (test mode: door check-in works at any time).
-2. `npm run sql -- supabase/reset_registrations.sql`: clears test data, turns test mode off.
+1. Leads test on the link.
+2. `npm run sql -- supabase/reset_registrations.sql`: clears test registrations and test walk-ins.
 3. Share the link.
 
 ## Schedule updates
 
 Edit `supabase/seed_schedule.sql` and re-run it, then `select * from refresh_roles();`.
-Section ids never change, so registrations and printed door QR codes survive re-imports.
+Section ids never change, so registrations survive re-imports.
