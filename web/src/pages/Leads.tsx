@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { api, supabase, type Program, type Section } from '../lib/api';
-import { hhmm } from '../lib/util';
+import { hhmm, sectionName, sectionShort } from '../lib/util';
 import { Button, ErrorText, Spinner } from '../components/ui';
 
 type LeadGuest = {
@@ -300,7 +300,7 @@ function SectionsView({ sections, rows, onOpen }: { sections: Section[]; rows: R
           >
             <div className="flex items-baseline justify-between gap-2">
               <p className="font-display font-semibold text-ink">
-                {s.id === 'online' ? 'Онлайн' : s.id} <span className="font-semibold text-muted">· {s.room}</span>
+                {sectionShort(s.id)} <span className="font-semibold text-muted">· {s.room}</span>
               </p>
               <p className={`text-sm font-semibold tabular-nums ${free <= 0 ? 'text-red-700' : 'text-muted'}`}>
                 {s.is_cancelled ? 'Өтпейді' : free <= 0 ? 'Толды' : `${free} бос`}
@@ -331,7 +331,7 @@ function SectionPeople({ section, rows, onClose }: { section: Section; rows: Row
             <p className="text-sm font-semibold text-gold-700">
               {hhmm(section.starts_at)}–{hhmm(section.ends_at)} · {section.room}
             </p>
-            <h2 className="font-display text-xl font-semibold text-ink">{section.id === 'online' ? 'Онлайн секция' : `${section.id} секция`}</h2>
+            <h2 className="font-display text-xl font-semibold text-ink">{sectionName(section.id)}</h2>
             <p className="text-sm text-muted">Модератор: {section.moderator ?? '—'}</p>
           </div>
           <button onClick={onClose} className="-mr-2 rounded-full p-2 text-2xl leading-none text-slate-400" aria-label="Жабу">

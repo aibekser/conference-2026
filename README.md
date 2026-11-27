@@ -2,7 +2,7 @@
 
 Section registration for the regional conference and the school's 5th anniversary, **28 November 2026**.
 
-Guests scan one QR poster, find themselves by phone number, and book one of 24 section rooms (11:30–12:30).
+Guests scan one QR poster, find themselves by phone number, and book one of 24 section rooms or the poster session (11:30–12:30).
 There is no door check-in: guests only register. Leads watch registrations live on a read-only dashboard.
 
 ## Rules (all enforced in the database: `supabase/002_functions.sql`)
@@ -10,7 +10,7 @@ There is no door check-in: guests only register. Leads watch registrations live 
 | Rule | Detail |
 |---|---|
 | One section per guest | 11:30–12:30 is the only registration slot; booking another room switches the registration |
-| Capacity | 20 per room, Мәжіліс залы (4.1) 200 |
+| Capacity | 20 per room; Мәжіліс залы (4.1) and the poster session (Спорт зал) 50 |
 | Booking closes | at 11:30; until then a guest may switch or cancel |
 | Seats | a registration keeps its seat all day (nobody scans at the door, so nothing is released) |
 | Moderators/speakers | matched by name from the program; can't book, they see their own room |

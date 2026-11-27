@@ -36,3 +36,16 @@ export function navigate(path: string) {
 export function pluralFree(n: number): string {
   return n <= 0 ? 'Орын жоқ' : `${n} бос орын`;
 }
+
+// Two sections are not numbered: the online one and the poster session (Спорт зал).
+const special: Record<string, { name: string; short: string }> = {
+  online: { name: 'Онлайн секция', short: 'Онлайн' },
+  poster: { name: 'Постерлық сессия', short: 'Постер' },
+};
+/** "1.1 секция", "Онлайн секция", "Постерлық сессия" */
+export const sectionName = (id: string) => special[id]?.name ?? `${id} секция`;
+/** "1.1", "Онлайн", "Постер" */
+export const sectionShort = (id: string) => special[id]?.short ?? id;
+/** Theme chips and headings: 1..5 are numbered themes; 0 = online, 9 = poster session. */
+export const themeLabel = (no: number) => (no === 0 ? 'Онлайн' : no === 9 ? 'Постер' : `${no}-бағыт`);
+export const isNumberedTheme = (no: number) => no >= 1 && no <= 8;

@@ -3,7 +3,7 @@
 
 import { useMemo, useState } from 'react';
 import type { GuestState, Program, Section, Stat } from '../lib/api';
-import { hhmm } from '../lib/util';
+import { hhmm, isNumberedTheme, sectionName, themeLabel } from '../lib/util';
 import BottomNav from '../components/BottomNav';
 import { freeSeats, useSectionSheet } from '../components/useSectionSheet';
 import { Icon } from '../components/ui';
@@ -16,7 +16,7 @@ type Props = {
   refresh: () => Promise<void>;
 };
 
-type Filter = 'all' | number; // theme_no; 0 = online
+type Filter = 'all' | number; // theme_no; 0 = online, 9 = poster session
 
 export default function Sections({ guest, program, stats, now, refresh }: Props) {
   const { openSection, ui, current } = useSectionSheet({ guest, program, stats, now, refresh });
@@ -59,13 +59,13 @@ export default function Sections({ guest, program, stats, now, refresh }: Props)
             </Chip>
             {themes.map(([no]) => (
               <Chip key={no} active={theme === no} onClick={() => setTheme(no)}>
-                {no ? `${no}-бағыт` : 'Онлайн'}
+                {themeLabel(no)}
               </Chip>
             ))}
           </div>
           <div className="flex items-center justify-between px-4 pb-3">
             <p className="text-sm text-muted" aria-live="polite">
-              {total} секция
+              {total} таңдау
             </p>
             <button
               role="switch"
@@ -110,7 +110,7 @@ export default function Sections({ guest, program, stats, now, refresh }: Props)
             {shown.map(([no, list]) => (
               <section key={no}>
                 <h2 className="px-1 text-sm leading-snug text-muted">
-                  {no ? <span className="mr-1 font-display font-semibold text-gold-700">{no}-бағыт</span> : null}
+                  {isNumberedTheme(no) ? <span className="mr-1 font-display font-semibold text-gold-700">{themeLabel(no)}</span> : null}
                   {list[0].theme_title}
                 </h2>
                 <ul className="mt-2.5 overflow-hidden rounded-3xl bg-white ring-1 ring-line">
@@ -167,7 +167,7 @@ function Row({
   return (
     <button
       onClick={onClick}
-      aria-label={`${section.id === 'online' ? 'Онлайн' : section.id} секция, ${section.room}, ${
+      aria-label={`${sectionName(section.id)}, ${section.room}, ${
         section.is_cancelled ? 'өтпейді' : free <= 0 ? 'орын жоқ' : free + ' бос орын'
       }${mine ? ', сіздің секцияңыз' : ''}`}
       className={`flex min-h-16 w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition-colors duration-150 hover:bg-ivory ${
@@ -177,7 +177,13 @@ function Row({
       }`}
     >
       <span className="w-12 shrink-0 font-display text-lg font-semibold text-ink">
-        {section.id === 'online' ? <Icon name="users" className="size-5" label="Онлайн" /> : section.id}
+        {section.id === 'online' ? (
+          <Icon name="users" className="size-5" label="Онлайн" />
+        ) : section.id === 'poster' ? (
+          <Icon name="grid" className="size-5" label="Постер" />
+        ) : (
+          section.id
+        )}
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2">

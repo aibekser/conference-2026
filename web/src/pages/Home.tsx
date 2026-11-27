@@ -2,7 +2,7 @@
 
 import type { GuestState, Program, Section, Stat } from '../lib/api';
 import { roleLabel } from '../lib/messages';
-import { firstName, guestStore, hhmm, navigate } from '../lib/util';
+import { firstName, guestStore, hhmm, navigate, sectionName } from '../lib/util';
 import BottomNav from '../components/BottomNav';
 import { freeSeats, useSectionSheet } from '../components/useSectionSheet';
 import { Button, Card, Hero, Icon } from '../components/ui';
@@ -62,7 +62,7 @@ export default function Home({ guest, program, stats, now, refresh, onSwitchGues
                     <Icon name="right" className="size-6 shrink-0 text-gold-300" />
                   </span>
                   <span className="mt-1 block text-sm text-white/80">
-                    {open.length} секция · <span className="font-semibold text-leaf-400">{freeTotal} бос орын</span>
+                    {open.length} таңдау · <span className="font-semibold text-leaf-400">{freeTotal} бос орын</span>
                   </span>
                 </button>
               </li>
@@ -135,7 +135,7 @@ function StatusCard({
           {roleLabel[guest.role]}
         </Badge>
         <p className="mt-3 font-display text-xl font-semibold text-ink">
-          {role.id} секция · {role.room}
+          {sectionName(role.id)} · {role.room}
         </p>
         <p className="mt-1 text-muted tabular-nums">
           {hhmm(role.starts_at)}–{hhmm(role.ends_at)}
@@ -149,7 +149,7 @@ function StatusCard({
   if (reg && current) {
     const where = (
       <p className="mt-3 font-display text-xl font-semibold leading-snug text-ink">
-        {current.id === 'online' ? 'Онлайн секция' : `${current.id} секция`} · {current.room}
+        {sectionName(current.id)} · {current.room}
       </p>
     );
     return (
@@ -183,7 +183,6 @@ function StatusCard({
     return (
       <Card className="sheet-in">
         <p className="font-display font-semibold text-ink">Секцияға тіркеу жабылды</p>
-        <p className="mt-1.5 text-muted">Постерлік сессия (Спорт зал) барлығына ашық.</p>
       </Card>
     );
   }

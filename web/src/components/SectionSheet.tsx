@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import { api, type GuestState, type Section, type Talk } from '../lib/api';
 import { bookMessage, cancelMessage } from '../lib/messages';
-import { hhmm } from '../lib/util';
+import { hhmm, sectionName } from '../lib/util';
 import { Button, Icon, Seats } from './ui';
 import { confetti } from '../lib/confetti';
 
@@ -62,7 +62,7 @@ export default function SectionSheet({ section, talks, free, guest, current, now
       return {
         ok: r.ok,
         celebrate: r.code === 'booked' || r.code === 'switched',
-        text: r.ok ? `${bookMessage[r.code]} ${section.id} секция, ${section.room}.` : bookMessage[r.code],
+        text: r.ok ? `${bookMessage[r.code]} ${sectionName(section.id)}, ${section.room}.` : bookMessage[r.code],
       };
     });
   const cancel = () =>
@@ -73,7 +73,7 @@ export default function SectionSheet({ section, talks, free, guest, current, now
 
   function action() {
     if (guest.role) {
-      return <Note>Сіз {guest.role_section_id} секциясында жұмыс істейсіз, тіркелудің қажеті жоқ.</Note>;
+      return <Note>Сіз баяндама жасайсыз ({sectionName(guest.role_section_id ?? '')}), тіркелудің қажеті жоқ.</Note>;
     }
     if (section.is_cancelled) return <Note tone="red">Бұл секция өтпейді.</Note>;
     if (started) {
@@ -98,8 +98,8 @@ export default function SectionSheet({ section, talks, free, guest, current, now
       return confirmSwitch ? (
         <>
           <Note>
-            Сіз {current.id} секциясына ({current.room}) тіркелгенсіз. {section.id} секциясына ауысасыз ба? Бұрынғы
-            орныңыз босатылады.
+            Қазір тіркелгеніңіз: {sectionName(current.id)}, {current.room}. Оның орнына {sectionName(section.id)}{' '}
+            таңдайсыз ба? Бұрынғы орныңыз босатылады.
           </Note>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <Button variant="secondary" onClick={() => setConfirmSwitch(false)}>
@@ -128,7 +128,7 @@ export default function SectionSheet({ section, talks, free, guest, current, now
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={`${section.id} секция`}
+        aria-label={sectionName(section.id)}
         className="sheet-in max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-t-[28px] bg-white"
         onClick={(e) => e.stopPropagation()}
       >
@@ -139,7 +139,7 @@ export default function SectionSheet({ section, talks, free, guest, current, now
               {hhmm(section.starts_at)}–{hhmm(section.ends_at)} · {section.room}
             </p>
             <h2 className="mt-0.5 font-display text-xl font-semibold text-ink">
-              {section.id === 'online' ? 'Онлайн секция' : `${section.id} секция`}
+              {sectionName(section.id)}
             </h2>
           </div>
           <button onClick={onClose} className="tap -mr-2 mt-2 flex size-11 cursor-pointer items-center justify-center rounded-full bg-ivory text-muted hover:text-ink" aria-label="Жабу">
@@ -160,7 +160,7 @@ export default function SectionSheet({ section, talks, free, guest, current, now
             <Seats free={free} capacity={section.capacity} />
           </div>
 
-          <h3 className="mt-6 text-xs font-semibold uppercase tracking-[0.14em] text-gold-700">Баяндамалар</h3>
+          <h3 className="mt-6 text-xs font-semibold uppercase tracking-[0.14em] text-gold-700">{section.id === 'poster' ? 'Постерлер' : 'Баяндамалар'}</h3>
           {talks.length === 0 ? (
             <p className="mt-2 text-muted">Кейін жарияланады</p>
           ) : (
