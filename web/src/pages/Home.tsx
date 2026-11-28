@@ -22,8 +22,6 @@ export default function Home({ guest, program, stats, now, refresh, onSwitchGues
   const { openSection, ui, current, byId } = useSectionSheet({ guest, program, stats, now, refresh });
 
   const events = [...program.events].sort((a, b) => a.starts_at.localeCompare(b.starts_at) || a.sort - b.sort);
-  const slot = events.find((e) => e.is_sections_slot);
-  const slotStarted = slot ? now >= Date.parse(slot.starts_at) : false;
   const open = program.sections.filter((s) => !s.is_cancelled);
   const freeTotal = open.reduce((n, s) => n + Math.max(0, freeSeats(s, stats)), 0);
   const goSections = () => navigate('/sections');
@@ -62,7 +60,6 @@ export default function Home({ guest, program, stats, now, refresh, onSwitchGues
         <StatusCard
           guest={guest}
           current={current}
-          slotStarted={slotStarted}
           now={now}
           onChoose={goSections}
           onOpen={() => current && openSection(current.id)}
@@ -160,7 +157,6 @@ function StatusCard({
   guest,
   current,
   role,
-  slotStarted,
   now,
   onChoose,
   onOpen,
@@ -168,7 +164,6 @@ function StatusCard({
   guest: GuestState;
   current: Section | undefined;
   role: Section | undefined;
-  slotStarted: boolean;
   now: number;
   onChoose: () => void;
   onOpen: () => void;
@@ -211,28 +206,13 @@ function StatusCard({
           {current.moderator ? ` · Модератор: ${current.moderator}` : ''}
         </p>
         <SlotState section={current} now={now} />
-        {!slotStarted && (
-          <>
-            <p className="mt-4 flex gap-2.5 text-sm text-muted">
-              <Icon name="clock" className="mt-0.5 size-4 shrink-0 text-gold-700" />
-              Секцияны {hhmm(current.starts_at)}-ға дейін ауыстыруға немесе тіркеуден бас тартуға болады.
-            </p>
-            <Button variant="secondary" className="mt-5 w-full" onClick={onOpen}>
-              Толығырақ / өзгерту
-            </Button>
-          </>
-        )}
+        <Button variant="secondary" className="mt-5 w-full" onClick={onOpen}>
+          Толығырақ / өзгерту
+        </Button>
       </Card>
     );
   }
 
-  if (slotStarted) {
-    return (
-      <Card className="sheet-in">
-        <p className="font-display font-semibold text-ink">Секцияға тіркеу жабылды</p>
-      </Card>
-    );
-  }
   return (
     <Card className="sheet-in">
       <p className="font-display text-lg font-semibold text-ink">Сіз әлі секция таңдамадыңыз</p>

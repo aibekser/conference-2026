@@ -38,7 +38,7 @@ export default function SectionSheet({ section, talks, free, guest, current, now
 
   const reg = guest.registration;
   const isMine = reg?.section_id === section.id;
-  const started = now >= Date.parse(section.starts_at);
+  // Registration is open all day (the 11:30 cut-off was removed on the day).
 
   async function run(action: () => Promise<{ ok: boolean; text: string; celebrate?: boolean }>) {
     setBusy(true);
@@ -78,13 +78,6 @@ export default function SectionSheet({ section, talks, free, guest, current, now
       return <Note>Сіз баяндама жасайсыз ({sectionName(guest.role_section_id ?? '')}), тіркелудің қажеті жоқ.</Note>;
     }
     if (section.is_cancelled) return <Note tone="red">Бұл секция өтпейді.</Note>;
-    if (started) {
-      return isMine ? (
-        <Note tone="green">Сіз осы секцияға тіркелгенсіз.</Note>
-      ) : (
-        <Note>Тіркеу жабылды: секциялар басталып кетті.</Note>
-      );
-    }
     if (isMine) {
       return (
         <>

@@ -101,7 +101,7 @@ language sql stable security definer set search_path = public as $$
 $$;
 
 -- Book or switch. Returns {ok: bool, code: text}.
--- codes: booked | switched | already | full | closed | cancelled | has_role | not_found
+-- codes: booked | switched | already | full | cancelled | has_role | not_found  (no time limit: open all day)
 create or replace function book_section(p_guest_id uuid, p_section_id text) returns json
 language plpgsql security definer set search_path = public as $$
 declare
@@ -118,7 +118,6 @@ begin
   select * into s from sections where id = p_section_id for update;
   if not found then return json_build_object('ok', false, 'code', 'not_found'); end if;
   if s.is_cancelled then return json_build_object('ok', false, 'code', 'cancelled'); end if;
-  if now() >= s.starts_at then return json_build_object('ok', false, 'code', 'closed'); end if;
 
   select * into cur from registrations where guest_id = g.id and status = 'active';
   if found and cur.section_id = s.id then
