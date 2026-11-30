@@ -1,68 +1,94 @@
-# conference-2026
+# conference-2026: section registration for a 400-guest school conference
 
-Section registration for the regional conference and the school's 5th anniversary, **28 November 2026**.
+A mobile web app for the regional teachers' conference and **5th anniversary of Nazarbayev Intellectual School, Turkistan** (28 November 2026).
+Guests scanned one QR poster, found themselves by phone number and booked one of 25 parallel sessions; organizers watched it live on a dashboard.
 
-Guests scan one QR poster, find themselves by phone number, and book one of 24 section rooms or the poster session (11:30–12:30).
-There is no door check-in: guests only register. Leads watch registrations live on a read-only dashboard.
+**[Live demo →](https://conference-2026-mu.vercel.app)** · Kazakh UI · guest data from the day has been deleted, so the demo signs you up as a new guest
 
-## Rules (all enforced in the database: `supabase/002_functions.sql`)
+| Entrance | My day, during the sessions | Choosing a session | Session details |
+|---|---|---|---|
+| ![Entrance screen](docs/screenshots/1-entrance.png) | ![My day with the live session](docs/screenshots/2-my-day.png) | ![Sessions list with theme filters](docs/screenshots/4-sections.png) | ![Session sheet with the talk on stage](docs/screenshots/5-section-sheet.png) |
 
-| Rule | Detail |
+![Organizers' dashboard](docs/screenshots/6-dashboard.png)
+
+> Names in the screenshots and in this repository's program data are invented; see [Privacy](#privacy).
+
+## On the day
+
+| | |
 |---|---|
-| One section per guest | 11:30–12:30 is the only registration slot; booking another room switches the registration |
-| Capacity | 20 per room; Мәжіліс залы (4.1) and the poster session (Спорт зал) 50 |
-| Booking closes | at 11:30; until then a guest may switch or cancel |
-| Seats | a registration keeps its seat all day (nobody scans at the door, so nothing is released) |
-| Moderators/speakers | matched by name from the program; can't book, they see their own room |
-| Walk-ins | guests not on the list register with name + phone |
+| Invited guests | 363 |
+| Signed up on the spot (not on the list) | 68 |
+| Session registrations | 152 |
+| Parallel sessions | 24 rooms + a poster session |
+| Program shown in the app | 95 talks in 10-minute slots, 29 posters |
 
-## Setup
+## What it does
 
-```bash
-npm install
-cp .env.example .env        # paste DATABASE_URL from Supabase
-npm run sql -- supabase/001_schema.sql supabase/002_functions.sql supabase/003_policies.sql supabase/004_talk_times.sql supabase/seed_schedule.sql
-npm run import:guests -- "C:\Users\User\Documents\mero\Guests_final_list.xlsx"   # writes private/guests.sql (not in git)
-npm run sql -- private/guests.sql
+- **One QR code.** Guests scan the entrance poster, type their phone number and are recognised from the invitation list. People not on the list sign up with name and phone.
+- **Book one session** out of 25 (11:30–12:30). Seats are limited (20 per room, 50 in the two large halls). Theme chips and a "free seats only" switch cut the list down; switching sessions frees the old seat.
+- **"My day"**: the guest's session and the day's timeline. During the conference it marks the event happening now (ҚАЗІР), counts down to the next one and fades what is over. Inside a session, the talk on stage is highlighted.
+- **Moderators and speakers** are matched by name from the program; they see their own room instead of a booking button.
+- **Organizers' dashboard** (`/leads`, login): live counts per room, who is where, search and filters, Excel export.
+- **Printable QR poster** with Kazakh how-to steps, generated as a PDF (`npm run poster`).
+
+## How it works
+
+```
+ phone ──▶ React app (Vercel) ──RPC──▶ Postgres functions (Supabase) ──▶ tables
+                                        └─ every rule lives here
+ leads ──▶ /leads (Supabase Auth) ──▶ RLS: is_lead() ──▶ read-only views of guests & registrations
 ```
 
-Leads: create the user in Supabase → Authentication → Users, then
-`insert into lead_emails values ('their@email');` and turn **off** "Allow new users to sign up".
+**All rules are enforced in the database**, not the browser ([`002_functions.sql`](supabase/002_functions.sql)).
+The browser holds a public key, so anyone could call the API directly; the functions refuse anything invalid on their own.
 
-## Pages
+- **No overbooking under load.** Booking locks the section row (`select … for update`), so when two people tap the last seat in the same second, the second call waits and then sees the room as full.
+- **Least privilege.** The guests table is not readable from the browser at all. Guests act only through `security definer` functions that return what one screen needs; `execute` is revoked from everyone and granted back function by function. Organizers read through row-level-security policies that check `is_lead()`.
 
-- `https://conference-2026-mu.vercel.app/`: guests (entrance QR)
-- `/sections`: choosing a section (theme chips, "free seats only" switch)
-- `/leads`: organizers' dashboard: live counts per room, who is where, Excel export
+## Engineering notes
 
-## Poster
+Things that turned out to matter, in the order they came up:
 
-`npm run poster` writes `private/poster.pdf`: one A4 page with the QR code to the app and how-to steps in Kazakh.
-The QR holds only the public site address, so print as many copies as you need and hang them anywhere.
+- **Kazakh glyphs.** A font's "cyrillic-ext" subset label does not promise ә ғ қ ң ө ұ ү һ і. Several popular display fonts (Unbounded, Manrope) fall back to a system font for exactly those letters. I measured candidate fonts in a browser (canvas text widths) and chose Geologica + Onest.
+- **Brand colours from the school logo**, with every text/background pair checked against WCAG AA (4.5:1). The contrast ratios are documented next to the tokens in [`index.css`](web/src/index.css).
+- **The final guest list renumbered everyone.** The importer first matched people by list number, which would have attached registrations to the wrong person. It now matches by name, keeps each person's id, and removes people who left the list ([`import-guests.mjs`](scripts/import-guests.mjs)).
+- **Merged table cells in the program (.docx).** Word stores a vertically merged cell's text only in the first row, so co-authors looked like posters without a title. The importer reads the `vMerge` markers and gives co-authors the title of their poster.
+- **A shared clock.** "Now" is computed from the server's time (the `Date` header of a same-origin request), so phones with a wrong clock still switch together. A `?now=2026-11-28T11:45` preview mode let the organizers see the day before it happened ([`clock.ts`](web/src/lib/clock.ts)).
+- **Requirements changed live**, and the database-first design made that cheap: door check-in with QR codes per room was dropped the day before (one function and a few screens), the poster session became bookable, and on the day itself the 11:30 registration cut-off was removed in one function update while guests were using the app.
+- **Small on the guest's phone.** No router library (a few lines around `pushState`); the dashboard and the Excel library are separate chunks that guests never download.
 
-## Event-day checklist
+## Stack
 
-1. Leads test on the link.
-2. `npm run sql -- supabase/reset_registrations.sql`: clears test registrations and test walk-ins.
-3. Share the link.
+React 19 · TypeScript · Vite · Tailwind CSS 4 · Supabase (Postgres, RLS, Auth) · Vercel · Playwright (UI checks) · Node scripts (`pg`, `exceljs`, `qrcode`) · headless Edge for the PDF poster
 
-## Schedule updates
+## Run it yourself
 
-Edit `supabase/seed_schedule.sql` and re-run it, then `select * from refresh_roles();`.
-Section ids never change, so registrations survive re-imports.
+```bash
+npm install && (cd web && npm install)
+cp .env.example .env          # DATABASE_URL of your Supabase project
+npm run sql -- supabase/001_schema.sql supabase/002_functions.sql supabase/003_policies.sql \
+               supabase/004_talk_times.sql supabase/seed_schedule.sql
+npm run import:guests -- path/to/guests.xlsx   # writes private/guests.sql (gitignored)
+npm run sql -- private/guests.sql
+cd web && npm run dev
+```
 
-## Guest list updates
+In `web/src/lib/api.ts`, put your project's URL and publishable key. Organizers: create the user in Supabase Auth, then
+`insert into lead_emails values ('their@email');` and turn off "Allow new users to sign up".
 
-`npm run import:guests -- <file.xlsx>` then `npm run sql -- private/guests.sql`.
-People are matched by name (list numbers change between versions), so their registrations survive;
-people no longer on the list are removed. Staff = yellow rows; if the file has none, existing staff flags are kept.
+| Path | What |
+|---|---|
+| `supabase/` | schema, functions (all rules), RLS policies, program seed, reset script |
+| `web/src/pages/` | Identify, My day, Sections, Leads dashboard |
+| `web/src/lib/` | API wrappers, clock, hooks, Kazakh messages |
+| `scripts/` | guest import, SQL runner, poster PDF |
 
-## "Now" marks and preview
+## Privacy
 
-On the day, "Менің күнім" marks the current event (ҚАЗІР), labels the next one with a countdown and fades
-past events; inside a section the talk on stage is outlined. The clock is the server's (via the Date header),
-so phones with a wrong clock still switch together.
+- The guest list (names, phones, workplaces) never entered git: `private/` and `*.xlsx` are ignored. After the conference the guest data was exported for the school and **deleted from the live database**.
+- The program data in this repository (moderators, speakers, poster authors) uses **invented names**; topics, rooms and times are the real ones.
 
-To see it before the day, open `https://conference-2026-mu.vercel.app/?now=2026-11-28T11:45` (Turkestan time).
-A bar at the top shows the pretend time; "Шығу" (or `?now=off`) ends it. Preview only changes what the screen
-shows: booking still follows the real time in the database.
+---
+
+**Қазақша:** Түркістандағы Назарбаев Зияткерлік мектебінің 5 жылдығына арналған аймақтық конференцияның секцияларына тіркелу қосымшасы. Қонақтар бір QR-кодты сканерлеп, телефон нөмірімен 25 секцияның біріне тіркелді; ұйымдастырушылар тіркелуді панельден тікелей бақылады.
